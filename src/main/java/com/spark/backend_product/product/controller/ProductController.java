@@ -1,5 +1,6 @@
 package com.spark.backend_product.product.controller;
 
+import com.spark.backend_product.product.dto.response.ProductCardResponseDto;
 import com.spark.backend_product.product.dto.response.ProductCategoryResponseDto;
 import com.spark.backend_product.product.service.ProductService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -27,5 +28,13 @@ public class ProductController {
     public List<ProductCategoryResponseDto> getTopProductCategories() {
         return productService.getTopProductCategories();
     }
-    
+
+    @Operation(summary = "메인페이지 신상품 목록 조회",
+            description = "등록일 기준 최신 상품 25개 중 랜덤 5개를 조회한다. 상품이 부족하면 있는 만큼만 반환한다.")
+    @GetMapping("/main/new")
+    @ResponseBody
+    public List<ProductCardResponseDto> getMainNewProducts() {
+        return productService.getMainNewProducts();
+    }
+
 }

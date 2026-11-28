@@ -1,13 +1,18 @@
 package com.spark.backend_product.product.service;
 
+import com.spark.backend_product.product.dto.response.ProductCardResponseDto;
 import com.spark.backend_product.product.dto.response.ProductCategoryResponseDto;
 import com.spark.backend_product.product.entity.ProductCategory;
 import com.spark.backend_product.product.repository.ProductCategoryRepository;
+import com.spark.backend_product.product.repository.ProductRepository;
 import com.spark.backend_product.product.validation.ProductValidator;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 @Service
@@ -16,8 +21,11 @@ import java.util.List;
 public class ProductService {
 
     private static final int TOP_CATEGORY_DEPTH = 1;
+    private static final int NEW_PRODUCT_CANDIDATE_COUNT = 25;
+    private static final int MAIN_PRODUCT_DISPLAY_COUNT = 5;
 
     private final ProductCategoryRepository productCategoryRepository;
+    private final ProductRepository productRepository;
     private final ProductValidator productValidator;
 
     public List<ProductCategoryResponseDto> getTopProductCategories() {
@@ -29,6 +37,17 @@ public class ProductService {
         return productCategories.stream()
                 .map(ProductCategoryResponseDto::from)
                 .toList();
+    }
+
+    public List<ProductCardResponseDto> getMainNewProducts() {
+        List<ProductCardResponseDto> latestProducts = new ArrayList<>(productRepository
+                .findLatestProductCards(PageRequest.of(0, NEW_PRODUCT_CANDIDATE_COUNT)));
+
+        // 후보가 5개 미만이면 있는 만큼만 반환
+        Collections.shuffle(latestProducts);
+        int returnCount = Math.min(MAIN_PRODUCT_DISPLAY_COUNT, latestProducts.size());
+
+        return List.copyOf(latestProducts.subList(0, returnCount));
     }
 
 }
