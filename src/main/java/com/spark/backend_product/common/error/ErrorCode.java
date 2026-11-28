@@ -19,6 +19,9 @@ public enum ErrorCode {
     //HTTP 403 Forbidden (code:4300~4399)
     NOT_AUTHORIZED_OTHER(403, 4300, "권한이 없습니다"),
 
+    //HTTP 404 Not Found (code:4400~4499)
+    PRODUCT_CATEGORY_NOT_FOUND(404, 4400, "물품 카테고리를 찾을 수 없습니다"),
+
     //HTTP 500 InternalServer Error (code:5000~5099)
     INTERNAL_SERVER_ERROR(500,5000,"서버 내부 오류입니다"),
 
