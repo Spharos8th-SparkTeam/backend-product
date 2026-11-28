@@ -43,7 +43,6 @@ public class ProductService {
         List<ProductCardResponseDto> latestProducts = new ArrayList<>(productRepository
                 .findLatestProductCards(PageRequest.of(0, NEW_PRODUCT_CANDIDATE_COUNT)));
 
-        // 후보가 5개 미만이면 있는 만큼만 반환
         Collections.shuffle(latestProducts);
         int returnCount = Math.min(MAIN_PRODUCT_DISPLAY_COUNT, latestProducts.size());
 

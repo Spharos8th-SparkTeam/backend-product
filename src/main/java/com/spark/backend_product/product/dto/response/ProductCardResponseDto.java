@@ -5,7 +5,6 @@ import lombok.Getter;
 
 import java.math.BigDecimal;
 
-// JPQL 생성자 표현식에서 직접 생성하므로 public 생성자가 필요
 @Getter
 @AllArgsConstructor
 public class ProductCardResponseDto {
@@ -15,5 +14,7 @@ public class ProductCardResponseDto {
     private String title;
     private BigDecimal price;
     private String status;
+    private Long wishCount;
+    private String categoryName;
 
 }
