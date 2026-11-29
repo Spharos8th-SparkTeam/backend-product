@@ -12,7 +12,7 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 @Repository
-public interface ProductRepository extends JpaRepository<Product, Long> {
+public interface ProductMainRepository extends JpaRepository<Product, Long> {
 
     @Query("""
             select new com.spark.backend_product.product.dto.response.ProductCardResponseDto(

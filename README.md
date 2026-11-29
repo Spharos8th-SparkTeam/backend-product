@@ -74,10 +74,10 @@ backend-product
     │   ├── entity/           # BaseEntity (createdAt, updatedAt)
     │   └── error/            # 공통 예외 처리
     └── product/
-        ├── controller/       # ProductController
-        ├── service/          # ProductService
-        ├── repository/       # ProductRepository, ProductCategoryRepository
-        ├── validation/       # ProductValidator
+        ├── controller/       # ProductMainController
+        ├── service/          # ProductMainService
+        ├── repository/       # ProductMainRepository, ProductCategoryRepository
+        ├── validation/       # ProductMainValidator
         ├── dto/response/     # ProductCardResponseDto, ProductCategoryResponseDto
         └── entity/           # Product, ProductList, ProductCount, ProductMedia 등
             └── custom/       # Status (ON_SALE, RESERVED, SOLD)

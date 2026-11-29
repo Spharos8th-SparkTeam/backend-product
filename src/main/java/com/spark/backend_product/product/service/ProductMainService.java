@@ -5,8 +5,8 @@ import com.spark.backend_product.product.dto.response.ProductCategoryResponseDto
 import com.spark.backend_product.product.entity.ProductCategory;
 import com.spark.backend_product.product.entity.custom.Status;
 import com.spark.backend_product.product.repository.ProductCategoryRepository;
-import com.spark.backend_product.product.repository.ProductRepository;
-import com.spark.backend_product.product.validation.ProductValidator;
+import com.spark.backend_product.product.repository.ProductMainRepository;
+import com.spark.backend_product.product.validation.ProductMainValidator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -19,7 +19,7 @@ import java.util.List;
 @Service
 @Transactional(readOnly = true)
 @RequiredArgsConstructor
-public class ProductService {
+public class ProductMainService {
 
     private static final int TOP_CATEGORY_DEPTH = 1;
 
@@ -27,14 +27,14 @@ public class ProductService {
     private static final int MAIN_PRODUCT_DISPLAY_COUNT = 5;
 
     private final ProductCategoryRepository productCategoryRepository;
-    private final ProductRepository productRepository;
-    private final ProductValidator productValidator;
+    private final ProductMainRepository productMainRepository;
+    private final ProductMainValidator productMainValidator;
 
     public List<ProductCategoryResponseDto> getTopProductCategories() {
         List<ProductCategory> productCategories = productCategoryRepository
                 .findAllByDepthAndDeletedAtIsNullOrderByProductCategoryIdAsc(TOP_CATEGORY_DEPTH);
 
-        productValidator.validateTopCategoriesExist(productCategories);
+        productMainValidator.validateTopCategoriesExist(productCategories);
 
         return productCategories.stream()
                 .map(ProductCategoryResponseDto::from)
@@ -42,7 +42,7 @@ public class ProductService {
     }
 
     public List<ProductCardResponseDto> getMainNewProducts() {
-        List<ProductCardResponseDto> latestProducts = new ArrayList<>(productRepository
+        List<ProductCardResponseDto> latestProducts = new ArrayList<>(productMainRepository
                 .findLatestProductCards(Status.SOLD,
                         PageRequest.of(0, MAIN_PRODUCT_CANDIDATE_COUNT)));
 
@@ -50,7 +50,7 @@ public class ProductService {
     }
 
     public List<ProductCardResponseDto> getMainPopularProducts() {
-        List<ProductCardResponseDto> popularProducts = new ArrayList<>(productRepository
+        List<ProductCardResponseDto> popularProducts = new ArrayList<>(productMainRepository
                 .findPopularProductCards(Status.SOLD,
                         PageRequest.of(0, MAIN_PRODUCT_CANDIDATE_COUNT)));
 

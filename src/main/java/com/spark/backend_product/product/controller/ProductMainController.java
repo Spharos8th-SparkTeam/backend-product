@@ -2,7 +2,7 @@ package com.spark.backend_product.product.controller;
 
 import com.spark.backend_product.product.dto.response.ProductCardResponseDto;
 import com.spark.backend_product.product.dto.response.ProductCategoryResponseDto;
-import com.spark.backend_product.product.service.ProductService;
+import com.spark.backend_product.product.service.ProductMainService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -17,16 +17,16 @@ import java.util.List;
 @Controller
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/products")
-public class ProductController {
+public class ProductMainController {
 
-    private final ProductService productService;
+    private final ProductMainService productMainService;
 
     @Operation(summary = "최상위 물품 카테고리 목록 조회",
             description = "depth가 1인 최상위 카테고리만 조회하며 하위 카테고리는 포함하지 않는다.")
     @GetMapping("/categories")
     @ResponseBody
     public List<ProductCategoryResponseDto> getTopProductCategories() {
-        return productService.getTopProductCategories();
+        return productMainService.getTopProductCategories();
     }
 
     @Operation(summary = "메인페이지 신상품 목록 조회",
@@ -34,7 +34,7 @@ public class ProductController {
     @GetMapping("/main/new")
     @ResponseBody
     public List<ProductCardResponseDto> getMainNewProducts() {
-        return productService.getMainNewProducts();
+        return productMainService.getMainNewProducts();
     }
 
     @Operation(summary = "메인페이지 인기 상품 목록 조회",
@@ -42,7 +42,7 @@ public class ProductController {
     @GetMapping("/main/popular")
     @ResponseBody
     public List<ProductCardResponseDto> getMainPopularProducts() {
-        return productService.getMainPopularProducts();
+        return productMainService.getMainPopularProducts();
     }
 
 }
