@@ -1,8 +1,11 @@
 package com.spark.backend_product.product.entity;
 
 import com.spark.backend_product.common.entity.BaseEntity;
+import com.spark.backend_product.product.entity.custom.Status;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -10,6 +13,8 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 @Entity
 @Getter
@@ -31,6 +36,9 @@ public class ProductList extends BaseEntity {
     @Column(name = "product_uuid", nullable = false, length = 36)
     private String productUuid;
 
+    @Builder.Default
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
     @Column(name = "status", nullable = false, length = 20)
-    private String status;
+    private Status status = Status.ON_SALE;
 }

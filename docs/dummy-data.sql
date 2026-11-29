@@ -2,9 +2,13 @@
 -- 대상 테이블: product_category, product, product_list, product_count, product_media, product_wish
 -- 국가(2차) 카테고리는 아직 없으므로 product_list.category_uuid에는 1차 카테고리를 연결한다.
 -- 상품 UUID는 'dddddddd-0000-4000-a000-' + 12자리 번호로 고정한다. (재실행 시 아래 정리 쿼리 사용)
--- status 값('ON_SALE', 'RESERVED', 'SOLD')은 실제 사용하는 값에 맞게 일괄 치환한다.
+-- status 값은 Status Enum 이름(ON_SALE: 판매중, RESERVED: 예약중, SOLD: 판매완료)과 일치해야 한다.
 
 SET NAMES utf8mb4;
+
+-- 실행 전 대상 스키마 선택 (application.yaml의 DB 이름과 동일)
+-- 스키마가 선택되지 않으면 MySQL Workbench에서 Error 1046(No database selected)이 발생한다.
+USE product;
 
 -- ------------------------------------------------------------
 -- 0. product_category (1차: 물품 종류)
