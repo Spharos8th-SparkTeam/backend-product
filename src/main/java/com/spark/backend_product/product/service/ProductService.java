@@ -23,7 +23,7 @@ public class ProductService {
 
     private static final int TOP_CATEGORY_DEPTH = 1;
 
-    private static final int NEW_PRODUCT_CANDIDATE_COUNT = 25;
+    private static final int MAIN_PRODUCT_CANDIDATE_COUNT = 25;
     private static final int MAIN_PRODUCT_DISPLAY_COUNT = 5;
 
     private final ProductCategoryRepository productCategoryRepository;
@@ -44,12 +44,26 @@ public class ProductService {
     public List<ProductCardResponseDto> getMainNewProducts() {
         List<ProductCardResponseDto> latestProducts = new ArrayList<>(productRepository
                 .findLatestProductCards(Status.SOLD,
-                        PageRequest.of(0, NEW_PRODUCT_CANDIDATE_COUNT)));
+                        PageRequest.of(0, MAIN_PRODUCT_CANDIDATE_COUNT)));
 
-        Collections.shuffle(latestProducts);
-        int returnCount = Math.min(MAIN_PRODUCT_DISPLAY_COUNT, latestProducts.size());
+        return pickRandomProducts(latestProducts);
+    }
 
-        return List.copyOf(latestProducts.subList(0, returnCount));
+    public List<ProductCardResponseDto> getMainPopularProducts() {
+        List<ProductCardResponseDto> popularProducts = new ArrayList<>(productRepository
+                .findPopularProductCards(Status.SOLD,
+                        PageRequest.of(0, MAIN_PRODUCT_CANDIDATE_COUNT)));
+
+        return pickRandomProducts(popularProducts);
+    }
+
+    private List<ProductCardResponseDto> pickRandomProducts(
+            List<ProductCardResponseDto> candidates) {
+        Collections.shuffle(candidates);
+
+        int returnCount = Math.min(MAIN_PRODUCT_DISPLAY_COUNT, candidates.size());
+
+        return List.copyOf(candidates.subList(0, returnCount));
     }
 
 }
