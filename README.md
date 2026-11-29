@@ -18,7 +18,17 @@ ReSpark(글로벌 완구 중고거래 플랫폼)의 **상품 서비스**입니�
 - 상품 찜 등록 / 취소 / 목록 조회
 - 대표 이미지 AI 감지 기반 시세 조회
 
-> 현재는 서비스 기본 환경 설정 단계이며, 위 기능은 순차적으로 구현한다.
+### 구현 현황
+
+| 기능 | 메소드 | URI | 비고 |
+| :--- | :--- | :--- | :--- |
+| 최상위 물품 카테고리 조회 | GET | `/api/v1/products/categories` | depth 1 카테고리만 조회 |
+| 메인페이지 신상품 목록 조회 | GET | `/api/v1/products/main/new` | 최신 25개 중 랜덤 5개, 판매완료 제외 |
+| 메인페이지 인기 상품 목록 조회 | GET | `/api/v1/products/main/popular` | 찜 수 → 조회수 순 상위 25개 중 랜덤 5개, 판매완료 제외 |
+
+- 위 API는 로그인 없이 호출할 수 있다. (`SecurityConfig`의 공개 GET 경로)
+- 메인페이지 목록은 후보가 25개 또는 5개 미만이어도 에러 없이 있는 만큼만 반환한다.
+- 나머지 기능은 순차적으로 구현한다.
 
 ## 기술 스택
 
@@ -55,13 +65,22 @@ backend-product
 │   ├── project-overview.md   # 아키텍처 개요
 │   ├── feature-spec.md       # 기능 명세서
 │   ├── api-spec.md           # API 정의서
-│   └── schema.sql            # DB 스키마
+│   ├── schema.sql            # DB 스키마
+│   └── dummy-data.sql        # 더미 데이터 (상품 30개)
 └── src/main/java/com/spark/backend_product/
     ├── BackendProductApplication.java
-    └── common/
-        ├── config/           # SwaggerConfig
-        ├── entity/           # BaseEntity (createdAt, updatedAt)
-        └── error/            # 공통 예외 처리
+    ├── common/
+    │   ├── config/           # SwaggerConfig, SecurityConfig
+    │   ├── entity/           # BaseEntity (createdAt, updatedAt)
+    │   └── error/            # 공통 예외 처리
+    └── product/
+        ├── controller/       # ProductController
+        ├── service/          # ProductService
+        ├── repository/       # ProductRepository, ProductCategoryRepository
+        ├── validation/       # ProductValidator
+        ├── dto/response/     # ProductCardResponseDto, ProductCategoryResponseDto
+        └── entity/           # Product, ProductList, ProductCount, ProductMedia 등
+            └── custom/       # Status (ON_SALE, RESERVED, SOLD)
 ```
 
 ### 공통 에러 처리 (`common/error`)
@@ -94,14 +113,77 @@ gradlew.bat bootRun
 ```
 
 - 서버 포트: `8080`
-- Swagger UI: `http://localhost:8080/swagger-ui/index.html`
 - DB 접속 정보는 `src/main/resources/application.yaml`의 로컬 설정을 따른다.
+- 테이블은 `spring.jpa.hibernate.ddl-auto: update` 설정으로 서버를 처음 실행할 때 자동 생성된다.
 
 ### 빌드 및 테스트
 
 ```bash
 ./gradlew build
 ```
+
+## 더미 데이터 세팅 및 주입 방법
+
+메인페이지 목록 등 조회 API를 확인하기 위한 더미 데이터는 `docs/dummy-data.sql`이다.
+
+### 포함 데이터
+
+| 테이블 | 내용 |
+| :--- | :--- |
+| `product_category` | 1차 카테고리 6개 (피규어/프라모델, TCG, 레고, 아트토이, 인형, 스퀴시/피젯토이). 이미 있으면 넣지 않는다. |
+| `product` / `product_list` | 상품 30개. 판매중 / 예약중 / 판매완료가 섞여 있다. |
+| `product_media` | 상품별 대표 이미지(썸네일) |
+| `product_wish` | 회원별 찜 |
+| `product_count` | 찜 수(`product_wish` 개수와 일치)와 조회수 |
+
+- 상품 UUID는 `dddddddd-0000-4000-a000-` + 12자리 번호로 고정되어 있다.
+- 판매 회원 UUID는 스크립트 안에 고정되어 있다. 회원 서비스의 데이터와 연결하지 않는다.
+- `status` 값은 `Status` Enum 이름(`ON_SALE`, `RESERVED`, `SOLD`)과 같아야 한다.
+
+### 주입 순서
+
+1. MySQL을 실행하고 `product` 데이터베이스를 만든다.
+
+    ```sql
+    CREATE DATABASE IF NOT EXISTS product DEFAULT CHARACTER SET utf8mb4;
+    ```
+
+2. 서버를 한 번 실행해 테이블을 생성한 뒤 종료한다. (`./gradlew bootRun`)
+3. 더미 데이터 스크립트를 실행한다.
+
+    ```bash
+    mysql -u <DB_USERNAME> -p --default-character-set=utf8mb4 < docs/dummy-data.sql
+    ```
+
+    MySQL Workbench에서는 `docs/dummy-data.sql`을 열어 전체 실행한다. 스크립트 상단에 `USE product;`가 있으므로 스키마를 따로 선택하지 않아도 된다.
+
+4. 서버를 실행하고 `GET /api/v1/products/main/new`, `GET /api/v1/products/main/popular`로 확인한다.
+
+### 재실행
+
+스크립트는 상품 데이터를 중복 검사하지 않으므로 다시 넣으려면 먼저 기존 더미 데이터를 지운다. 카테고리는 지우지 않는다.
+
+```sql
+USE product;
+
+DELETE FROM product_wish  WHERE product_uuid LIKE 'dddddddd-0000-4000-a000-%';
+DELETE FROM product_count WHERE product_uuid LIKE 'dddddddd-0000-4000-a000-%';
+DELETE FROM product_media WHERE product_uuid LIKE 'dddddddd-0000-4000-a000-%';
+DELETE FROM product_list  WHERE product_uuid LIKE 'dddddddd-0000-4000-a000-%';
+DELETE FROM product       WHERE product_uuid LIKE 'dddddddd-0000-4000-a000-%';
+```
+
+## Swagger (API 문서)
+
+springdoc-openapi를 사용하며, 설정은 `SwaggerConfig`에 있다. `SecurityConfig`에서 Swagger 경로(`/swagger-ui/**`, `/v3/api-docs/**`)는 인증 없이 열려 있다.
+
+| 구분 | URL |
+| :--- | :--- |
+| 로컬 Swagger UI | `http://localhost:8080/swagger-ui/index.html` |
+| 로컬 OpenAPI JSON | `http://localhost:8080/v3/api-docs` |
+
+- 로컬 포트는 `application.yaml`의 `server.port`(`8080`) 기준이다.
+- 배포(AWS EC2)에서는 컨테이너를 Docker 네트워크 `spharos` 안에서만 실행하고 포트를 외부에 직접 열지 않는다. 배포 환경의 Swagger 외부 접속 주소는 아직 정해지지 않았다.
 
 ## 협업 및 Git 브랜치 전략
 
