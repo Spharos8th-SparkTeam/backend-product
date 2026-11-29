@@ -2,9 +2,11 @@ package com.spark.backend_product.product.repository;
 
 import com.spark.backend_product.product.dto.response.ProductCardResponseDto;
 import com.spark.backend_product.product.entity.Product;
+import com.spark.backend_product.product.entity.custom.Status;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -27,8 +29,10 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
             left join ProductCategory c on c.categoryUuid = l.categoryUuid
             left join c.parent cp
             where p.deletedAt is null
+                and l.status <> :excludedStatus
             order by p.createdAt desc, p.productId desc
             """)
-    List<ProductCardResponseDto> findLatestProductCards(Pageable pageable);
+    List<ProductCardResponseDto> findLatestProductCards(
+            @Param("excludedStatus") Status excludedStatus, Pageable pageable);
 
 }

@@ -3,6 +3,7 @@ package com.spark.backend_product.product.service;
 import com.spark.backend_product.product.dto.response.ProductCardResponseDto;
 import com.spark.backend_product.product.dto.response.ProductCategoryResponseDto;
 import com.spark.backend_product.product.entity.ProductCategory;
+import com.spark.backend_product.product.entity.custom.Status;
 import com.spark.backend_product.product.repository.ProductCategoryRepository;
 import com.spark.backend_product.product.repository.ProductRepository;
 import com.spark.backend_product.product.validation.ProductValidator;
@@ -21,6 +22,7 @@ import java.util.List;
 public class ProductService {
 
     private static final int TOP_CATEGORY_DEPTH = 1;
+
     private static final int NEW_PRODUCT_CANDIDATE_COUNT = 25;
     private static final int MAIN_PRODUCT_DISPLAY_COUNT = 5;
 
@@ -41,7 +43,8 @@ public class ProductService {
 
     public List<ProductCardResponseDto> getMainNewProducts() {
         List<ProductCardResponseDto> latestProducts = new ArrayList<>(productRepository
-                .findLatestProductCards(PageRequest.of(0, NEW_PRODUCT_CANDIDATE_COUNT)));
+                .findLatestProductCards(Status.SOLD,
+                        PageRequest.of(0, NEW_PRODUCT_CANDIDATE_COUNT)));
 
         Collections.shuffle(latestProducts);
         int returnCount = Math.min(MAIN_PRODUCT_DISPLAY_COUNT, latestProducts.size());
