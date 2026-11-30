@@ -6,6 +6,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 @Repository
@@ -26,20 +27,24 @@ public interface ProductListRepository extends JpaRepository<ProductList, Long> 
             left join ProductCategory c on c.categoryUuid = l.categoryUuid
             left join c.parent cp
             where p.deletedAt is null
+                and (:country is null or (c.depth = 2 and c.name = :country))
             """;
 
     String PRODUCT_COUNT_QUERY = """
             select count(l)
             from ProductList l
             join Product p on p.productUuid = l.productUuid
+            left join ProductCategory c on c.categoryUuid = l.categoryUuid
             where p.deletedAt is null
+                and (:country is null or (c.depth = 2 and c.name = :country))
             """;
 
     @Query(value = PRODUCT_CARD_QUERY + """
             order by p.createdAt desc, p.productId desc
             """,
             countQuery = PRODUCT_COUNT_QUERY)
-    Page<ProductCardResponseDto> findAllProductCardsLatest(Pageable pageable);
+    Page<ProductCardResponseDto> findAllProductCardsLatest(
+            @Param("country") String country, Pageable pageable);
 
     @Query(value = PRODUCT_CARD_QUERY + """
             order by coalesce(pc.wishCount, 0L) desc,
@@ -47,18 +52,21 @@ public interface ProductListRepository extends JpaRepository<ProductList, Long> 
                 p.productId desc
             """,
             countQuery = PRODUCT_COUNT_QUERY)
-    Page<ProductCardResponseDto> findAllProductCardsPopular(Pageable pageable);
+    Page<ProductCardResponseDto> findAllProductCardsPopular(
+            @Param("country") String country, Pageable pageable);
 
     @Query(value = PRODUCT_CARD_QUERY + """
             order by p.price asc, p.createdAt desc, p.productId desc
             """,
             countQuery = PRODUCT_COUNT_QUERY)
-    Page<ProductCardResponseDto> findAllProductCardsPriceAsc(Pageable pageable);
+    Page<ProductCardResponseDto> findAllProductCardsPriceAsc(
+            @Param("country") String country, Pageable pageable);
 
     @Query(value = PRODUCT_CARD_QUERY + """
             order by p.price desc, p.createdAt desc, p.productId desc
             """,
             countQuery = PRODUCT_COUNT_QUERY)
-    Page<ProductCardResponseDto> findAllProductCardsPriceDesc(Pageable pageable);
+    Page<ProductCardResponseDto> findAllProductCardsPriceDesc(
+            @Param("country") String country, Pageable pageable);
 
 }

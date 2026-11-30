@@ -21,4 +21,10 @@ public class ProductListValidator {
                 .orElseThrow(() -> new BusinessException(ErrorCode.INVALID_SORT_TYPE));
     }
 
+    public void validateCountryExists(boolean countryExists) {
+        if (!countryExists) {
+            throw new BusinessException(ErrorCode.INVALID_COUNTRY);
+        }
+    }
+
 }

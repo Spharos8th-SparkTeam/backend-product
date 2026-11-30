@@ -10,5 +10,7 @@ import java.util.List;
 public interface ProductCategoryRepository extends JpaRepository<ProductCategory, Long> {
 
     List<ProductCategory> findAllByDepthAndDeletedAtIsNullOrderByProductCategoryIdAsc(Integer depth);
-    
+
+    boolean existsByDepthAndNameAndDeletedAtIsNull(Integer depth, String name);
+
 }
