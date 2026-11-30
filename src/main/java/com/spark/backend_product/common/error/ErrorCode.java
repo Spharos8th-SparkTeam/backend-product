@@ -14,6 +14,7 @@ public enum ErrorCode {
     INVALID_PAGE_NUMBER(400, 4005, "페이지 번호는 1 이상이어야 합니다"),
     INVALID_SORT_TYPE(400, 4006, "지원하지 않는 정렬 방식입니다"),
     INVALID_COUNTRY(400, 4007, "지원하지 않는 국가입니다"),
+    INVALID_STATUS(400, 4008, "지원하지 않는 판매 상태입니다"),
 
     //HTTP 401 Unauthorized (code:4100~4199)
     INVALID_JWT(401, 4100, "유효하지 않은 JWT 토큰입니다."),
