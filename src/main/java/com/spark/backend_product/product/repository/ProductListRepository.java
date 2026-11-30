@@ -3,6 +3,7 @@ package com.spark.backend_product.product.repository;
 import com.spark.backend_product.product.dto.response.ProductCardResponseDto;
 import com.spark.backend_product.product.entity.ProductList;
 import com.spark.backend_product.product.entity.custom.Status;
+import java.math.BigDecimal;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -30,6 +31,8 @@ public interface ProductListRepository extends JpaRepository<ProductList, Long> 
             where p.deletedAt is null
                 and (:country is null or (c.depth = 2 and c.name = :country))
                 and (:status is null or l.status = :status)
+                and (:minPrice is null or p.price >= :minPrice)
+                and (:maxPrice is null or p.price <= :maxPrice)
             """;
 
     String PRODUCT_COUNT_QUERY = """
@@ -40,6 +43,8 @@ public interface ProductListRepository extends JpaRepository<ProductList, Long> 
             where p.deletedAt is null
                 and (:country is null or (c.depth = 2 and c.name = :country))
                 and (:status is null or l.status = :status)
+                and (:minPrice is null or p.price >= :minPrice)
+                and (:maxPrice is null or p.price <= :maxPrice)
             """;
 
     @Query(value = PRODUCT_CARD_QUERY + """
@@ -48,6 +53,7 @@ public interface ProductListRepository extends JpaRepository<ProductList, Long> 
             countQuery = PRODUCT_COUNT_QUERY)
     Page<ProductCardResponseDto> findAllProductCardsLatest(
             @Param("country") String country, @Param("status") Status status,
+            @Param("minPrice") BigDecimal minPrice, @Param("maxPrice") BigDecimal maxPrice,
             Pageable pageable);
 
     @Query(value = PRODUCT_CARD_QUERY + """
@@ -58,6 +64,7 @@ public interface ProductListRepository extends JpaRepository<ProductList, Long> 
             countQuery = PRODUCT_COUNT_QUERY)
     Page<ProductCardResponseDto> findAllProductCardsPopular(
             @Param("country") String country, @Param("status") Status status,
+            @Param("minPrice") BigDecimal minPrice, @Param("maxPrice") BigDecimal maxPrice,
             Pageable pageable);
 
     @Query(value = PRODUCT_CARD_QUERY + """
@@ -66,6 +73,7 @@ public interface ProductListRepository extends JpaRepository<ProductList, Long> 
             countQuery = PRODUCT_COUNT_QUERY)
     Page<ProductCardResponseDto> findAllProductCardsPriceAsc(
             @Param("country") String country, @Param("status") Status status,
+            @Param("minPrice") BigDecimal minPrice, @Param("maxPrice") BigDecimal maxPrice,
             Pageable pageable);
 
     @Query(value = PRODUCT_CARD_QUERY + """
@@ -74,6 +82,7 @@ public interface ProductListRepository extends JpaRepository<ProductList, Long> 
             countQuery = PRODUCT_COUNT_QUERY)
     Page<ProductCardResponseDto> findAllProductCardsPriceDesc(
             @Param("country") String country, @Param("status") Status status,
+            @Param("minPrice") BigDecimal minPrice, @Param("maxPrice") BigDecimal maxPrice,
             Pageable pageable);
 
 }

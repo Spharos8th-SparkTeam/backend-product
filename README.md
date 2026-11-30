@@ -25,7 +25,7 @@ ReSpark(글로벌 완구 중고거래 플랫폼)의 **상품 서비스**입니�
 | 최상위 물품 카테고리 조회 | GET | `/api/v1/products/categories` | depth 1 카테고리만 조회 |
 | 메인페이지 신상품 목록 조회 | GET | `/api/v1/products/main/new` | 최신 25개 중 랜덤 5개, 판매완료 제외 |
 | 메인페이지 인기 상품 목록 조회 | GET | `/api/v1/products/main/popular` | 찜 수 → 조회수 순 상위 25개 중 랜덤 5개, 판매완료 제외 |
-| 전체 상품 목록 조회 | GET | `/api/v1/products/categories/all?page=1&sort=latest&country=일본&status=on_sale` | 페이지당 25개, `page`는 1부터 시작. `sort`는 `latest`(최신순, 기본값) / `popular`(찜 수 → 조회수) / `price_asc`(낮은 가격순) / `price_desc`(높은 가격순). `country`는 선택이며 일본, 중국, 대만, 미국, 덴마크, 체코, 독일 중 하나를 주면 해당 국가 상품만 조회한다(생략 시 전체 국가). `status`는 선택이며 `all`(전체, 기본값) / `on_sale`(판매중) / `reserved`(예약중) / `sold`(판매완료) 중 하나를 주면 해당 판매 상태의 상품만 조회한다. 그 외 값은 400(4008)이다. 가격대 필터는 없다 |
+| 전체 상품 목록 조회 | GET | `/api/v1/products/categories/all?page=1&sort=latest&country=일본&status=on_sale&minPrice=10&maxPrice=100` | 페이지당 25개, `page`는 1부터 시작. `sort`는 `latest`(최신순, 기본값) / `popular`(찜 수 → 조회수) / `price_asc`(낮은 가격순) / `price_desc`(높은 가격순). `country`는 선택이며 일본, 중국, 대만, 미국, 덴마크, 체코, 독일 중 하나를 주면 해당 국가 상품만 조회한다(생략 시 전체 국가). `status`는 선택이며 `all`(전체, 기본값) / `on_sale`(판매중) / `reserved`(예약중) / `sold`(판매완료) 중 하나를 주면 해당 판매 상태의 상품만 조회한다. 그 외 값은 400(4008)이다. `minPrice`(최저가)와 `maxPrice`(최고가)는 선택이며 달러 단위 0 이상의 숫자다. 입력하면 최저가 이상 최고가 이하의 상품만 조회하고, 하나만 줘도 된다. 음수는 400(4009), 최저가가 최고가보다 크면 400(4010)이다 |
 
 - 위 API는 로그인 없이 호출할 수 있다. (`SecurityConfig`의 공개 GET 경로)
 - 메인페이지 목록은 후보가 25개 또는 5개 미만이어도 에러 없이 있는 만큼만 반환한다.

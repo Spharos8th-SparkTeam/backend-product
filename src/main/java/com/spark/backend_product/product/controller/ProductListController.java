@@ -6,6 +6,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import java.math.BigDecimal;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,7 +23,7 @@ public class ProductListController {
     private final ProductListService productListService;
 
     @Operation(summary = "전체 상품 목록 조회",
-            description = "전체 상품을 페이지당 25개씩 조회한다. 정렬은 최신순(기본값), 인기순(찜 수, 같으면 조회수), 낮은 가격순, 높은 가격순 중 선택한다. 국가를 선택하면 해당 국가의 상품만 조회한다. 판매 상태(전체 기본값, 판매중, 예약중, 판매완료)를 선택하면 해당 상태의 상품만 조회한다. 가격대 필터링은 적용하지 않는다. 범위를 벗어난 페이지는 빈 목록을 반환한다.")
+            description = "전체 상품을 페이지당 25개씩 조회한다. 정렬은 최신순(기본값), 인기순(찜 수, 같으면 조회수), 낮은 가격순, 높은 가격순 중 선택한다. 국가를 선택하면 해당 국가의 상품만 조회한다. 판매 상태(전체 기본값, 판매중, 예약중, 판매완료)를 선택하면 해당 상태의 상품만 조회한다. 최저가와 최고가를 입력하면 최저가 이상 최고가 이하의 상품만 조회하며, 최저가는 최고가보다 클 수 없다. 범위를 벗어난 페이지는 빈 목록을 반환한다.")
     @GetMapping("/categories/all")
     @ResponseBody
     public ProductCardPageResponseDto getAllProducts(
@@ -37,8 +38,12 @@ public class ProductListController {
             @Parameter(description = "판매 상태 필터 (all: 전체, on_sale: 판매중, reserved: 예약중, sold: 판매완료)",
                     schema = @Schema(allowableValues = {"all", "on_sale", "reserved", "sold"},
                             defaultValue = "all"))
-            @RequestParam(defaultValue = "all") String status) {
-        return productListService.getAllProducts(page, sort, country, status);
+            @RequestParam(defaultValue = "all") String status,
+            @Parameter(description = "최저가 (달러, 0 이상). 이 가격 이상인 상품만 조회한다. 생략하면 하한 없음", example = "10")
+            @RequestParam(required = false) BigDecimal minPrice,
+            @Parameter(description = "최고가 (달러, 0 이상, 최저가 이상). 이 가격 이하인 상품만 조회한다. 생략하면 상한 없음", example = "100")
+            @RequestParam(required = false) BigDecimal maxPrice) {
+        return productListService.getAllProducts(page, sort, country, status, minPrice, maxPrice);
     }
 
 }

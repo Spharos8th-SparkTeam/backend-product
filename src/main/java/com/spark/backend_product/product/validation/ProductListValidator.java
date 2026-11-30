@@ -4,6 +4,7 @@ import com.spark.backend_product.common.error.BusinessException;
 import com.spark.backend_product.common.error.ErrorCode;
 import com.spark.backend_product.product.dto.request.ProductSortType;
 import com.spark.backend_product.product.entity.custom.Status;
+import java.math.BigDecimal;
 import java.util.Arrays;
 import org.springframework.stereotype.Component;
 
@@ -28,6 +29,17 @@ public class ProductListValidator {
                 .filter((value) -> value.name().equalsIgnoreCase(status))
                 .findFirst()
                 .orElseThrow(() -> new BusinessException(ErrorCode.INVALID_STATUS));
+    }
+
+    public void validatePriceRange(BigDecimal minPrice, BigDecimal maxPrice) {
+        if ((minPrice != null && minPrice.signum() < 0)
+                || (maxPrice != null && maxPrice.signum() < 0)) {
+            throw new BusinessException(ErrorCode.INVALID_PRICE);
+        }
+
+        if (minPrice != null && maxPrice != null && minPrice.compareTo(maxPrice) > 0) {
+            throw new BusinessException(ErrorCode.INVALID_PRICE_RANGE);
+        }
     }
 
     public void validateCountryExists(boolean countryExists) {

@@ -7,6 +7,7 @@ import com.spark.backend_product.product.entity.custom.Status;
 import com.spark.backend_product.product.repository.ProductCategoryRepository;
 import com.spark.backend_product.product.repository.ProductListRepository;
 import com.spark.backend_product.product.validation.ProductListValidator;
+import java.math.BigDecimal;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -28,16 +29,18 @@ public class ProductListService {
     private final ProductListValidator productListValidator;
 
     public ProductCardPageResponseDto getAllProducts(
-            int page, String sort, String country, String status) {
+            int page, String sort, String country, String status,
+            BigDecimal minPrice, BigDecimal maxPrice) {
         productListValidator.validatePageNumber(page);
         ProductSortType sortType = productListValidator.validateSortType(sort);
         String countryName = resolveCountryName(country);
         Status productStatus = resolveStatus(status);
+        productListValidator.validatePriceRange(minPrice, maxPrice);
 
         Pageable pageable = PageRequest.of(page - 1, PRODUCT_LIST_PAGE_SIZE);
 
-        return ProductCardPageResponseDto.from(
-                findProductCards(sortType, countryName, productStatus, pageable));
+        return ProductCardPageResponseDto.from(findProductCards(
+                sortType, countryName, productStatus, minPrice, maxPrice, pageable));
     }
 
     private String resolveCountryName(String country) {
@@ -61,16 +64,17 @@ public class ProductListService {
     }
 
     private Page<ProductCardResponseDto> findProductCards(
-            ProductSortType sortType, String countryName, Status status, Pageable pageable) {
+            ProductSortType sortType, String countryName, Status status,
+            BigDecimal minPrice, BigDecimal maxPrice, Pageable pageable) {
         return switch (sortType) {
-            case LATEST -> productListRepository
-                    .findAllProductCardsLatest(countryName, status, pageable);
-            case POPULAR -> productListRepository
-                    .findAllProductCardsPopular(countryName, status, pageable);
-            case PRICE_ASC -> productListRepository
-                    .findAllProductCardsPriceAsc(countryName, status, pageable);
-            case PRICE_DESC -> productListRepository
-                    .findAllProductCardsPriceDesc(countryName, status, pageable);
+            case LATEST -> productListRepository.findAllProductCardsLatest(
+                    countryName, status, minPrice, maxPrice, pageable);
+            case POPULAR -> productListRepository.findAllProductCardsPopular(
+                    countryName, status, minPrice, maxPrice, pageable);
+            case PRICE_ASC -> productListRepository.findAllProductCardsPriceAsc(
+                    countryName, status, minPrice, maxPrice, pageable);
+            case PRICE_DESC -> productListRepository.findAllProductCardsPriceDesc(
+                    countryName, status, minPrice, maxPrice, pageable);
         };
     }
 
