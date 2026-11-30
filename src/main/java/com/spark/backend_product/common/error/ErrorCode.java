@@ -12,6 +12,7 @@ public enum ErrorCode {
     EXTERNAL_CLIENT_ERROR_GOOGLE(400, 4003, "구글 API 요청 오류"),
     EXTERNAL_CLIENT_ERROR_ODCLOUD(400, 4004, "공공데이터 요청 오류"),
     INVALID_PAGE_NUMBER(400, 4005, "페이지 번호는 1 이상이어야 합니다"),
+    INVALID_SORT_TYPE(400, 4006, "지원하지 않는 정렬 방식입니다"),
 
     //HTTP 401 Unauthorized (code:4100~4199)
     INVALID_JWT(401, 4100, "유효하지 않은 JWT 토큰입니다."),

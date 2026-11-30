@@ -11,7 +11,7 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface ProductListRepository extends JpaRepository<ProductList, Long> {
 
-    @Query(value = """
+    String PRODUCT_CARD_QUERY = """
             select new com.spark.backend_product.product.dto.response.ProductCardResponseDto(
                 p.productUuid, m.fileName, p.title, p.price, l.status,
                 coalesce(pc.wishCount, 0L),
@@ -26,14 +26,39 @@ public interface ProductListRepository extends JpaRepository<ProductList, Long> 
             left join ProductCategory c on c.categoryUuid = l.categoryUuid
             left join c.parent cp
             where p.deletedAt is null
-            order by p.createdAt desc, p.productId desc
-            """,
-            countQuery = """
+            """;
+
+    String PRODUCT_COUNT_QUERY = """
             select count(l)
             from ProductList l
             join Product p on p.productUuid = l.productUuid
             where p.deletedAt is null
-            """)
+            """;
+
+    @Query(value = PRODUCT_CARD_QUERY + """
+            order by p.createdAt desc, p.productId desc
+            """,
+            countQuery = PRODUCT_COUNT_QUERY)
     Page<ProductCardResponseDto> findAllProductCardsLatest(Pageable pageable);
+
+    @Query(value = PRODUCT_CARD_QUERY + """
+            order by coalesce(pc.wishCount, 0L) desc,
+                coalesce(pc.viewCount, 0L) desc,
+                p.productId desc
+            """,
+            countQuery = PRODUCT_COUNT_QUERY)
+    Page<ProductCardResponseDto> findAllProductCardsPopular(Pageable pageable);
+
+    @Query(value = PRODUCT_CARD_QUERY + """
+            order by p.price asc, p.createdAt desc, p.productId desc
+            """,
+            countQuery = PRODUCT_COUNT_QUERY)
+    Page<ProductCardResponseDto> findAllProductCardsPriceAsc(Pageable pageable);
+
+    @Query(value = PRODUCT_CARD_QUERY + """
+            order by p.price desc, p.createdAt desc, p.productId desc
+            """,
+            countQuery = PRODUCT_COUNT_QUERY)
+    Page<ProductCardResponseDto> findAllProductCardsPriceDesc(Pageable pageable);
 
 }
