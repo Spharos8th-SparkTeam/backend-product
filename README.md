@@ -28,6 +28,7 @@ ReSpark(글로벌 완구 중고거래 플랫폼)의 **상품 서비스**입니�
 | 전체 상품 목록 조회 | GET | `/api/v1/products/categories/all?page=1&sort=latest&country=일본&status=on_sale&minPrice=10&maxPrice=100` | 페이지당 25개, `page`는 1부터 시작. `sort`는 `latest`(최신순, 기본값) / `popular`(찜 수 → 조회수) / `price_asc`(낮은 가격순) / `price_desc`(높은 가격순). `country`는 선택이며 일본, 중국, 대만, 미국, 덴마크, 체코, 독일 중 하나를 주면 해당 국가 상품만 조회한다(생략 시 전체 국가). `status`는 선택이며 `all`(전체, 기본값) / `on_sale`(판매중) / `reserved`(예약중) / `sold`(판매완료) 중 하나를 주면 해당 판매 상태의 상품만 조회한다. 그 외 값은 400(4008)이다. `minPrice`(최저가)와 `maxPrice`(최고가)는 선택이며 달러 단위 0 이상의 숫자다. 입력하면 최저가 이상 최고가 이하의 상품만 조회하고, 하나만 줘도 된다. 음수는 400(4009), 최저가가 최고가보다 크면 400(4010)이다 |
 | 카테고리 상품 목록 조회 | GET | `/api/v1/products/categories/{categoryUuid}?page=1&sort=latest&country=일본&status=on_sale&minPrice=10&maxPrice=100` | 전체 상품 목록 조회와 정렬, 페이징, 필터, 응답 형식이 같고 `categoryUuid`에 해당하는 1차 카테고리(물품 종류)의 상품만 조회한다. 존재하지 않거나 1차 카테고리가 아닌 UUID는 404(4400)이다 |
 | 검색한 상품 목록 조회 | GET | `/api/v1/products?keyword=도자기 접시&page=1&sort=latest&categoryUuid={categoryUuid}&country=일본&status=on_sale&minPrice=10&maxPrice=100` | 상품명 기준 검색, 페이지당 25개이며 `page`는 1부터 시작. `keyword`는 필수이며 공백을 제외하고 1자 이상 50자 이하여야 한다. 검색어를 공백 기준으로 나눠 키워드 중 하나라도 상품명에 포함된 상품을 조회한다(OR 조건, 대소문자 구분 없음). 위반 시 400(4011)이다. 정렬(`sort`), 국가(`country`), 판매 상태(`status`), 가격대(`minPrice`, `maxPrice`)는 전체 상품 목록 조회와 같은 규칙이다. `categoryUuid`는 선택이며 1차 카테고리(물품 종류) UUID를 주면 해당 카테고리의 상품만 조회한다(생략 시 전체 카테고리). 존재하지 않거나 1차 카테고리가 아닌 UUID는 404(4400)이다 |
+| 유저 판매중 상품 조회 | GET | `/api/v1/products/{userUuid}/sell?cursor={cursor}` | 커서 기반 무한 스크롤, 한 번에 25개(5x5). `userUuid`가 판매하는 상품 중 판매중(`ON_SALE`)인 상품만 최신 등록순으로 조회한다. 첫 요청은 `cursor` 없이 호출하고, 이후에는 응답의 `nextCursor`를 `cursor`로 전달한다. 응답은 `content`(상품 카드 목록), `size`, `hasNext`, `nextCursor`이며 `hasNext`가 `false`이면 `nextCursor`는 `null`이다. `userUuid`가 36자가 아니면 400(4012), `cursor`가 36자가 아니거나 존재하지 않는 상품 UUID이면 400(4013)이다 |
 
 - 위 API는 로그인 없이 호출할 수 있다. (`SecurityConfig`의 공개 GET 경로)
 - 메인페이지 목록은 후보가 25개 또는 5개 미만이어도 에러 없이 있는 만큼만 반환한다.
@@ -69,7 +70,8 @@ backend-product
 │   ├── feature-spec.md       # 기능 명세서
 │   ├── api-spec.md           # API 정의서
 │   ├── schema.sql            # DB 스키마
-│   └── dummy-data.sql        # 더미 데이터 (상품 30개)
+│   ├── dummy-data.sql        # 더미 데이터 (상품 30개)
+│   └── dummy-data-user-sell.sql  # 유저 판매중 상품 무한 스크롤 확인용 추가 더미 데이터 (상품 30개)
 └── src/main/java/com/spark/backend_product/
     ├── BackendProductApplication.java
     ├── common/
@@ -77,11 +79,11 @@ backend-product
     │   ├── entity/           # BaseEntity (createdAt, updatedAt)
     │   └── error/            # 공통 예외 처리
     └── product/
-        ├── controller/       # ProductMainController, ProductListController, ProductSearchController
-        ├── service/          # ProductMainService, ProductListService, ProductSearchService, ProductFilterResolver
-        ├── repository/       # ProductMainRepository, ProductListRepository, ProductCategoryRepository, ProductSearchRepository
-        ├── validation/       # ProductMainValidator, ProductListValidator, ProductSearchValidator
-        ├── dto/response/     # ProductCardResponseDto, ProductCardPageResponseDto, ProductCategoryResponseDto
+        ├── controller/       # ProductMainController, ProductListController, ProductSearchController, ProductUserPageController
+        ├── service/          # ProductMainService, ProductListService, ProductSearchService, ProductUserPageService, ProductFilterResolver
+        ├── repository/       # ProductMainRepository, ProductListRepository, ProductCategoryRepository, ProductSearchRepository, ProductUserPageRepository
+        ├── validation/       # ProductMainValidator, ProductListValidator, ProductSearchValidator, ProductUserPageValidator
+        ├── dto/response/     # ProductCardResponseDto, ProductCardPageResponseDto, ProductUserPageResponseDto, ProductCategoryResponseDto
         ├── dto/request/      # ProductSortType
         └── entity/           # Product, ProductList, ProductCount, ProductMedia 등
             └── custom/       # Status (ON_SALE, RESERVED, SOLD)
@@ -164,6 +166,15 @@ gradlew.bat bootRun
     MySQL Workbench에서는 `docs/dummy-data.sql`을 열어 전체 실행한다. 스크립트 상단에 `USE product;`가 있으므로 스키마를 따로 선택하지 않아도 된다.
 
 4. 서버를 실행하고 `GET /api/v1/products/main/new`, `GET /api/v1/products/main/popular`로 확인한다.
+
+### 유저 판매중 상품 무한 스크롤 확인용 추가 더미 데이터
+
+`docs/dummy-data-user-sell.sql`은 `docs/dummy-data.sql`을 넣은 뒤 실행하는 추가 스크립트이다.
+
+- 1번 회원(`a304f8d0-eb2a-11f1-984c-b687d306fb7b`)이 판매하는 상품 30개(번호 31~60)를 추가한다. 판매중 26개, 예약중 2개, 판매완료 2개이며, 기존 판매중 3개를 더해 판매중 상품이 29개가 된다. 25개 + 4개로 나눠 조회된다.
+- 등록 시각을 2개씩 같은 값으로 넣어 등록 시각이 같을 때의 정렬도 확인할 수 있다.
+- 스크립트 상단에 31~60번 상품만 지우는 쿼리가 있어 다시 실행해도 중복되지 않는다.
+- 확인: `GET /api/v1/products/a304f8d0-eb2a-11f1-984c-b687d306fb7b/sell`로 25개와 `nextCursor`를 받고, 그 값을 `cursor`로 전달해 나머지 4개를 받는다.
 
 ### 재실행
 
