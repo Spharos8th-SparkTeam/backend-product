@@ -1,6 +1,7 @@
 -- backend-product 더미 데이터 (상품 30개)
 -- 대상 테이블: product_category, product, product_list, product_count, product_media, product_wish
--- 국가(2차) 카테고리는 아직 없으므로 product_list.category_uuid에는 1차 카테고리를 연결한다.
+-- 2차 카테고리(국가)는 1차 카테고리마다 7개씩 총 42개이며, product_list.category_uuid에는 2차 카테고리를 연결한다.
+-- 2차 카테고리 UUID는 'cccccccc-0000-4000-a000-' + 12자리 번호(1차 순번 * 100 + 국가 순번)로 고정한다.
 -- 상품 UUID는 'dddddddd-0000-4000-a000-' + 12자리 번호로 고정한다. (재실행 시 아래 정리 쿼리 사용)
 -- status 값은 Status Enum 이름(ON_SALE: 판매중, RESERVED: 예약중, SOLD: 판매완료)과 일치해야 한다.
 
@@ -11,7 +12,7 @@ SET NAMES utf8mb4;
 USE product;
 
 -- ------------------------------------------------------------
--- 0. product_category (1차: 물품 종류)
+-- 0. product_category (1차: 물품 종류, 2차: 국가)
 -- 같은 category_uuid가 이미 있으면 넣지 않는다. 이 테이블은 재실행 정리 대상에서 제외한다.
 -- ------------------------------------------------------------
 INSERT INTO product_category
@@ -28,6 +29,43 @@ FROM (
 ) c
 WHERE NOT EXISTS (
     SELECT 1 FROM product_category pc WHERE pc.category_uuid = c.category_uuid
+);
+
+-- 2차: 국가 (1차 카테고리 6개 x 국가 7개 = 42개)
+-- parent_id는 1차 카테고리의 category_uuid로 찾으므로 위 1차 INSERT 이후에 실행해야 한다.
+INSERT INTO product_category
+    (parent_id, category_uuid, depth, name, deleted_at, created_at, updated_at)
+SELECT
+    parent.id,
+    CONCAT('cccccccc-0000-4000-a000-', LPAD(t.top_no * 100 + n.country_no, 12, '0')),
+    2,
+    n.name,
+    NULL,
+    '2026-11-28 14:49:40.000000',
+    '2026-11-28 14:49:40.000000'
+FROM (
+    SELECT 1 AS top_no, 'f094bdb7-eb3a-11f1-984c-b687d306fb7b' AS top_uuid
+    UNION ALL SELECT 2, 'f095757e-eb3a-11f1-984c-b687d306fb7b'
+    UNION ALL SELECT 3, 'f0957faf-eb3a-11f1-984c-b687d306fb7b'
+    UNION ALL SELECT 4, 'f09582a3-eb3a-11f1-984c-b687d306fb7b'
+    UNION ALL SELECT 5, 'f0958315-eb3a-11f1-984c-b687d306fb7b'
+    UNION ALL SELECT 6, 'f0958366-eb3a-11f1-984c-b687d306fb7b'
+) t
+CROSS JOIN (
+    SELECT 1 AS country_no, '일본' AS name
+    UNION ALL SELECT 2, '중국'
+    UNION ALL SELECT 3, '대만'
+    UNION ALL SELECT 4, '미국'
+    UNION ALL SELECT 5, '덴마크'
+    UNION ALL SELECT 6, '체코'
+    UNION ALL SELECT 7, '독일'
+) n
+JOIN product_category parent
+    ON parent.category_uuid = t.top_uuid
+    AND parent.depth = 1
+WHERE NOT EXISTS (
+    SELECT 1 FROM product_category pc
+    WHERE pc.category_uuid = CONCAT('cccccccc-0000-4000-a000-', LPAD(t.top_no * 100 + n.country_no, 12, '0'))
 );
 
 -- ------------------------------------------------------------
@@ -171,6 +209,54 @@ VALUES
         14.00, 0, 'ON_SALE', '/products/squishy/infinity-cube-1.jpg', 48);
 
 -- ------------------------------------------------------------
+-- 2-1. 시드용 임시 테이블 (상품별 2차 카테고리: 국가)
+-- 상품명, 브랜드, 설명에서 드러나는 국가로 배정한다. 국가를 알 수 없는 상품은 덴마크 등 상품이 적은 국가로 분배했다.
+-- ------------------------------------------------------------
+DROP TEMPORARY TABLE IF EXISTS tmp_product_country_seed;
+CREATE TEMPORARY TABLE tmp_product_country_seed (
+    product_no   INT         NOT NULL,
+    country_name VARCHAR(80) NOT NULL
+) DEFAULT CHARSET = utf8mb4;
+
+INSERT INTO tmp_product_country_seed (product_no, country_name) VALUES
+    -- 피규어/프라모델
+    (1, '일본'),   -- 반다이 MG 건담
+    (2, '일본'),   -- 나루토 질풍전
+    (3, '일본'),   -- HG 건담 에어리얼
+    (4, '미국'),   -- 핫토이 스타일 아이언맨 (미국 정발)
+    (5, '중국'),   -- 원신 (호요버스)
+    -- TCG
+    (6, '일본'),   -- 포켓몬 카드 151 일본판
+    (7, '일본'),   -- 유희왕
+    (8, '미국'),   -- 매직 더 개더링 (미국판)
+    (9, '미국'),   -- PSA10 감정 슬랩 (PSA는 미국 감정사)
+    (10, '일본'),  -- 원피스 카드 게임 일본판
+    -- 레고
+    (11, '독일'),  -- 포르쉐 911 RSR
+    (12, '덴마크'), -- 레고 본사 국가, 국가 정보 없음
+    (13, '체코'),  -- 국가 정보 없음, 분배
+    (14, '미국'),  -- NASA 아폴로 새턴 V
+    (15, '독일'),  -- 아키텍처 베를린 (독일 한정 구성)
+    -- 아트토이
+    (16, '중국'),  -- 팝마트 몰리
+    (17, '일본'),  -- 메디콤토이 베어브릭
+    (18, '중국'),  -- 팝마트 라부부
+    (19, '미국'),  -- KAWS
+    (20, '대만'),  -- 대만 디자이너 한정판
+    -- 인형
+    (21, '일본'),  -- 산리오 쿠로미
+    (22, '일본'),  -- 스튜디오 지브리 토토로
+    (23, '독일'),  -- 슈타이프 테디베어
+    (24, '미국'),  -- 바비 인형 (미국 컬렉터 에디션)
+    (25, '체코'),  -- 체코 전통 마리오네트
+    -- 스퀴시/피젯토이
+    (26, '대만'),  -- 대만 수제 마시멜로 스퀴시
+    (27, '중국'),  -- 중국 제조 메탈 피젯 스피너
+    (28, '일본'),  -- 마이멜로디 일본 한정
+    (29, '미국'),  -- 미국에서 구입한 팝잇
+    (30, '덴마크'); -- 국가 정보 없음, 분배
+
+-- ------------------------------------------------------------
 -- 3. product
 -- 등록 시각은 번호와 무관하게 섞어서 최신 25개 조회 시 일부 상품이 제외되도록 한다. (6시간 간격)
 -- ------------------------------------------------------------
@@ -189,14 +275,14 @@ FROM tmp_product_seed s;
 
 -- ------------------------------------------------------------
 -- 4. product_list
--- 1차(물품 종류) 카테고리를 이름으로 찾아 연결한다.
+-- 1차(물품 종류) 카테고리와 그 하위 2차(국가) 카테고리를 이름으로 찾아 2차 카테고리에 연결한다.
 -- 위 0번에서 넣은 카테고리와 이름이 일치해야 하며, 일치하지 않으면 행이 만들어지지 않는다.
 -- ------------------------------------------------------------
 INSERT INTO product_list
     (seller_uuid, category_uuid, product_uuid, status, created_at, updated_at)
 SELECT
     m.member_uuid,
-    top.category_uuid,
+    country.category_uuid,
     CONCAT('dddddddd-0000-4000-a000-', LPAD(s.product_no, 12, '0')),
     s.status,
     DATE_SUB(NOW(6), INTERVAL ((s.product_no * 7) % 30 + 1) * 6 HOUR),
@@ -206,7 +292,13 @@ JOIN tmp_member_seed m ON m.member_no = s.seller_no
 JOIN product_category top
     ON top.depth = 1
     AND top.name = s.top_category_name
-    AND top.deleted_at IS NULL;
+    AND top.deleted_at IS NULL
+JOIN tmp_product_country_seed pcs ON pcs.product_no = s.product_no
+JOIN product_category country
+    ON country.depth = 2
+    AND country.parent_id = top.id
+    AND country.name = pcs.country_name
+    AND country.deleted_at IS NULL;
 
 -- ------------------------------------------------------------
 -- 5. product_media (대표 이미지 1개 + 추가 이미지 1개 + 일부 동영상)
@@ -317,5 +409,6 @@ SELECT
 FROM tmp_product_seed s;
 
 DROP TEMPORARY TABLE IF EXISTS tmp_wish_seed;
+DROP TEMPORARY TABLE IF EXISTS tmp_product_country_seed;
 DROP TEMPORARY TABLE IF EXISTS tmp_product_seed;
 DROP TEMPORARY TABLE IF EXISTS tmp_member_seed;

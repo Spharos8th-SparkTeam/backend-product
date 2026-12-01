@@ -10,7 +10,7 @@ import java.util.List;
 
 @Component
 @RequiredArgsConstructor
-public class ProductValidator {
+public class ProductMainValidator {
 
     public void validateTopCategoriesExist(List<ProductCategory> productCategories) {
         if (productCategories.isEmpty()) {

@@ -11,6 +11,12 @@ public enum ErrorCode {
     EXTERNAL_CLIENT_ERROR_KAKAO(400, 4002, "카카오 API 요청 오류"),
     EXTERNAL_CLIENT_ERROR_GOOGLE(400, 4003, "구글 API 요청 오류"),
     EXTERNAL_CLIENT_ERROR_ODCLOUD(400, 4004, "공공데이터 요청 오류"),
+    INVALID_PAGE_NUMBER(400, 4005, "페이지 번호는 1 이상이어야 합니다"),
+    INVALID_SORT_TYPE(400, 4006, "지원하지 않는 정렬 방식입니다"),
+    INVALID_COUNTRY(400, 4007, "지원하지 않는 국가입니다"),
+    INVALID_STATUS(400, 4008, "지원하지 않는 판매 상태입니다"),
+    INVALID_PRICE(400, 4009, "가격은 0 이상이어야 합니다"),
+    INVALID_PRICE_RANGE(400, 4010, "최저가는 최고가보다 클 수 없습니다"),
 
     //HTTP 401 Unauthorized (code:4100~4199)
     INVALID_JWT(401, 4100, "유효하지 않은 JWT 토큰입니다."),

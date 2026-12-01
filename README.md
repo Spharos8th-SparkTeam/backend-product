@@ -25,6 +25,8 @@ ReSpark(글로벌 완구 중고거래 플랫폼)의 **상품 서비스**입니�
 | 최상위 물품 카테고리 조회 | GET | `/api/v1/products/categories` | depth 1 카테고리만 조회 |
 | 메인페이지 신상품 목록 조회 | GET | `/api/v1/products/main/new` | 최신 25개 중 랜덤 5개, 판매완료 제외 |
 | 메인페이지 인기 상품 목록 조회 | GET | `/api/v1/products/main/popular` | 찜 수 → 조회수 순 상위 25개 중 랜덤 5개, 판매완료 제외 |
+| 전체 상품 목록 조회 | GET | `/api/v1/products/categories/all?page=1&sort=latest&country=일본&status=on_sale&minPrice=10&maxPrice=100` | 페이지당 25개, `page`는 1부터 시작. `sort`는 `latest`(최신순, 기본값) / `popular`(찜 수 → 조회수) / `price_asc`(낮은 가격순) / `price_desc`(높은 가격순). `country`는 선택이며 일본, 중국, 대만, 미국, 덴마크, 체코, 독일 중 하나를 주면 해당 국가 상품만 조회한다(생략 시 전체 국가). `status`는 선택이며 `all`(전체, 기본값) / `on_sale`(판매중) / `reserved`(예약중) / `sold`(판매완료) 중 하나를 주면 해당 판매 상태의 상품만 조회한다. 그 외 값은 400(4008)이다. `minPrice`(최저가)와 `maxPrice`(최고가)는 선택이며 달러 단위 0 이상의 숫자다. 입력하면 최저가 이상 최고가 이하의 상품만 조회하고, 하나만 줘도 된다. 음수는 400(4009), 최저가가 최고가보다 크면 400(4010)이다 |
+| 카테고리 상품 목록 조회 | GET | `/api/v1/products/categories/{categoryUuid}?page=1&sort=latest&country=일본&status=on_sale&minPrice=10&maxPrice=100` | 전체 상품 목록 조회와 정렬, 페이징, 필터, 응답 형식이 같고 `categoryUuid`에 해당하는 1차 카테고리(물품 종류)의 상품만 조회한다. 존재하지 않거나 1차 카테고리가 아닌 UUID는 404(4400)이다 |
 
 - 위 API는 로그인 없이 호출할 수 있다. (`SecurityConfig`의 공개 GET 경로)
 - 메인페이지 목록은 후보가 25개 또는 5개 미만이어도 에러 없이 있는 만큼만 반환한다.
@@ -74,11 +76,12 @@ backend-product
     │   ├── entity/           # BaseEntity (createdAt, updatedAt)
     │   └── error/            # 공통 예외 처리
     └── product/
-        ├── controller/       # ProductController
-        ├── service/          # ProductService
-        ├── repository/       # ProductRepository, ProductCategoryRepository
-        ├── validation/       # ProductValidator
-        ├── dto/response/     # ProductCardResponseDto, ProductCategoryResponseDto
+        ├── controller/       # ProductMainController, ProductListController
+        ├── service/          # ProductMainService, ProductListService
+        ├── repository/       # ProductMainRepository, ProductListRepository, ProductCategoryRepository
+        ├── validation/       # ProductMainValidator, ProductListValidator
+        ├── dto/response/     # ProductCardResponseDto, ProductCardPageResponseDto, ProductCategoryResponseDto
+        ├── dto/request/      # ProductSortType
         └── entity/           # Product, ProductList, ProductCount, ProductMedia 등
             └── custom/       # Status (ON_SALE, RESERVED, SOLD)
 ```
@@ -130,13 +133,15 @@ gradlew.bat bootRun
 
 | 테이블 | 내용 |
 | :--- | :--- |
-| `product_category` | 1차 카테고리 6개 (피규어/프라모델, TCG, 레고, 아트토이, 인형, 스퀴시/피젯토이). 이미 있으면 넣지 않는다. |
-| `product` / `product_list` | 상품 30개. 판매중 / 예약중 / 판매완료가 섞여 있다. |
+| `product_category` | 1차 카테고리 6개 (피규어/프라모델, TCG, 레고, 아트토이, 인형, 스퀴시/피젯토이)와 각 1차 하위의 2차 카테고리(국가) 7개씩 42개 (일본, 중국, 대만, 미국, 덴마크, 체코, 독일). 이미 있으면 넣지 않는다. |
+| `product` / `product_list` | 상품 30개. 판매중 / 예약중 / 판매완료가 섞여 있다. 각 상품은 2차 카테고리(국가)에 연결된다. |
 | `product_media` | 상품별 대표 이미지(썸네일) |
 | `product_wish` | 회원별 찜 |
 | `product_count` | 찜 수(`product_wish` 개수와 일치)와 조회수 |
 
 - 상품 UUID는 `dddddddd-0000-4000-a000-` + 12자리 번호로 고정되어 있다.
+- 2차 카테고리 UUID는 `cccccccc-0000-4000-a000-` + 12자리 번호(1차 순번 × 100 + 국가 순번)로 고정되어 있다.
+- 이미 이전 버전 더미 데이터를 넣었다면 아래 "재실행"의 삭제 쿼리를 실행한 뒤 스크립트를 다시 실행한다. 그래야 상품이 2차 카테고리에 연결된다.
 - 판매 회원 UUID는 스크립트 안에 고정되어 있다. 회원 서비스의 데이터와 연결하지 않는다.
 - `status` 값은 `Status` Enum 이름(`ON_SALE`, `RESERVED`, `SOLD`)과 같아야 한다.
 
