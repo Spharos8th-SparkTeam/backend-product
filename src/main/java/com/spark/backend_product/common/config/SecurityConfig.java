@@ -24,6 +24,7 @@ public class SecurityConfig {
     };
 
     private static final String[] PUBLIC_GET_PATHS = {
+            "/api/v1/products",
             "/api/v1/products/categories",
             "/api/v1/products/categories/*",
             "/api/v1/products/main/**",
