@@ -17,6 +17,7 @@ public enum ErrorCode {
     INVALID_STATUS(400, 4008, "지원하지 않는 판매 상태입니다"),
     INVALID_PRICE(400, 4009, "가격은 0 이상이어야 합니다"),
     INVALID_PRICE_RANGE(400, 4010, "최저가는 최고가보다 클 수 없습니다"),
+    INVALID_SEARCH_KEYWORD(400, 4011, "검색어는 공백을 제외하고 1자 이상 50자 이하로 입력해야 합니다"),
 
     //HTTP 401 Unauthorized (code:4100~4199)
     INVALID_JWT(401, 4100, "유효하지 않은 JWT 토큰입니다."),

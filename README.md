@@ -12,7 +12,7 @@ ReSpark(글로벌 완구 중고거래 플랫폼)의 **상품 서비스**입니�
 기능 명세와 API 정의는 `docs`를 기준으로 한다.
 
 - 상품 등록 / 수정 / 삭제 / 상세 조회
-- 상품 목록 조회, 검색, 정렬(최신, 인기, 저가, 고가), 필터(가격대, 판매 상태)
+- 상품 목록 조회, 검색, 정렬(최신, 인기, 저가, 고가), 필터(물품 종류, 국가, 가격대, 판매 상태)
 - 메인페이지 신상품 / 인기상품 조회
 - 카테고리 관리 (1차: 물품 종류, 2차: 국가)
 - 상품 찜 등록 / 취소 / 목록 조회
@@ -27,6 +27,7 @@ ReSpark(글로벌 완구 중고거래 플랫폼)의 **상품 서비스**입니�
 | 메인페이지 인기 상품 목록 조회 | GET | `/api/v1/products/main/popular` | 찜 수 → 조회수 순 상위 25개 중 랜덤 5개, 판매완료 제외, 같은 상품은 한 번만 반환(신상품 목록과는 겹칠 수 있음) |
 | 전체 상품 목록 조회 | GET | `/api/v1/products/categories/all?page=1&sort=latest&country=일본&status=on_sale&minPrice=10&maxPrice=100` | 페이지당 25개, `page`는 1부터 시작. `sort`는 `latest`(최신순, 기본값) / `popular`(찜 수 → 조회수) / `price_asc`(낮은 가격순) / `price_desc`(높은 가격순). `country`는 선택이며 일본, 중국, 대만, 미국, 덴마크, 체코, 독일 중 하나를 주면 해당 국가 상품만 조회한다(생략 시 전체 국가). `status`는 선택이며 `all`(전체, 기본값) / `on_sale`(판매중) / `reserved`(예약중) / `sold`(판매완료) 중 하나를 주면 해당 판매 상태의 상품만 조회한다. 그 외 값은 400(4008)이다. `minPrice`(최저가)와 `maxPrice`(최고가)는 선택이며 달러 단위 0 이상의 숫자다. 입력하면 최저가 이상 최고가 이하의 상품만 조회하고, 하나만 줘도 된다. 음수는 400(4009), 최저가가 최고가보다 크면 400(4010)이다 |
 | 카테고리 상품 목록 조회 | GET | `/api/v1/products/categories/{categoryUuid}?page=1&sort=latest&country=일본&status=on_sale&minPrice=10&maxPrice=100` | 전체 상품 목록 조회와 정렬, 페이징, 필터, 응답 형식이 같고 `categoryUuid`에 해당하는 1차 카테고리(물품 종류)의 상품만 조회한다. 존재하지 않거나 1차 카테고리가 아닌 UUID는 404(4400)이다 |
+| 검색한 상품 목록 조회 | GET | `/api/v1/products?keyword=도자기 접시&page=1&sort=latest&categoryUuid={categoryUuid}&country=일본&status=on_sale&minPrice=10&maxPrice=100` | 상품명 기준 검색, 페이지당 25개이며 `page`는 1부터 시작. `keyword`는 필수이며 공백을 제외하고 1자 이상 50자 이하여야 한다. 검색어를 공백 기준으로 나눠 키워드 중 하나라도 상품명에 포함된 상품을 조회한다(OR 조건, 대소문자 구분 없음). 위반 시 400(4011)이다. 정렬(`sort`), 국가(`country`), 판매 상태(`status`), 가격대(`minPrice`, `maxPrice`)는 전체 상품 목록 조회와 같은 규칙이다. `categoryUuid`는 선택이며 1차 카테고리(물품 종류) UUID를 주면 해당 카테고리의 상품만 조회한다(생략 시 전체 카테고리). 존재하지 않거나 1차 카테고리가 아닌 UUID는 404(4400)이다 |
 
 - 위 API는 로그인 없이 호출할 수 있다. (`SecurityConfig`의 공개 GET 경로)
 - 메인페이지 목록은 후보가 25개 또는 5개 미만이어도 에러 없이 있는 만큼만 반환한다.
@@ -76,10 +77,10 @@ backend-product
     │   ├── entity/           # BaseEntity (createdAt, updatedAt)
     │   └── error/            # 공통 예외 처리
     └── product/
-        ├── controller/       # ProductMainController, ProductListController
-        ├── service/          # ProductMainService, ProductListService
-        ├── repository/       # ProductMainRepository, ProductListRepository, ProductCategoryRepository
-        ├── validation/       # ProductMainValidator, ProductListValidator
+        ├── controller/       # ProductMainController, ProductListController, ProductSearchController
+        ├── service/          # ProductMainService, ProductListService, ProductSearchService, ProductFilterResolver
+        ├── repository/       # ProductMainRepository, ProductListRepository, ProductCategoryRepository, ProductSearchRepository
+        ├── validation/       # ProductMainValidator, ProductListValidator, ProductSearchValidator
         ├── dto/response/     # ProductCardResponseDto, ProductCardPageResponseDto, ProductCategoryResponseDto
         ├── dto/request/      # ProductSortType
         └── entity/           # Product, ProductList, ProductCount, ProductMedia 등
