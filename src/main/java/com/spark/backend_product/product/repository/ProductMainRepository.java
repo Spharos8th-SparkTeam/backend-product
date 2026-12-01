@@ -25,6 +25,12 @@ public interface ProductMainRepository extends JpaRepository<Product, Long> {
                 on m.productUuid = p.productUuid
                 and m.thumbnailed = true
                 and m.deletedAt is null
+                and m.productMediaId = (
+                    select min(m2.productMediaId)
+                    from ProductMedia m2
+                    where m2.productUuid = p.productUuid
+                        and m2.thumbnailed = true
+                        and m2.deletedAt is null)
             left join ProductCount pc on pc.productUuid = p.productUuid
             left join ProductCategory c on c.categoryUuid = l.categoryUuid
             left join c.parent cp
@@ -46,6 +52,12 @@ public interface ProductMainRepository extends JpaRepository<Product, Long> {
                 on m.productUuid = p.productUuid
                 and m.thumbnailed = true
                 and m.deletedAt is null
+                and m.productMediaId = (
+                    select min(m2.productMediaId)
+                    from ProductMedia m2
+                    where m2.productUuid = p.productUuid
+                        and m2.thumbnailed = true
+                        and m2.deletedAt is null)
             left join ProductCount pc on pc.productUuid = p.productUuid
             left join ProductCategory c on c.categoryUuid = l.categoryUuid
             left join c.parent cp
