@@ -42,6 +42,12 @@ public class ProductListValidator {
         }
     }
 
+    public void validateTopCategoryExists(boolean topCategoryExists) {
+        if (!topCategoryExists) {
+            throw new BusinessException(ErrorCode.PRODUCT_CATEGORY_NOT_FOUND);
+        }
+    }
+
     public void validateCountryExists(boolean countryExists) {
         if (!countryExists) {
             throw new BusinessException(ErrorCode.INVALID_COUNTRY);

@@ -21,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class ProductListService {
 
     private static final int PRODUCT_LIST_PAGE_SIZE = 25;
+    private static final int TOP_CATEGORY_DEPTH = 1;
     private static final int COUNTRY_CATEGORY_DEPTH = 2;
     private static final String ALL_STATUS = "all";
 
@@ -31,6 +32,22 @@ public class ProductListService {
     public ProductCardPageResponseDto getAllProducts(
             int page, String sort, String country, String status,
             BigDecimal minPrice, BigDecimal maxPrice) {
+        return getProducts(null, page, sort, country, status, minPrice, maxPrice);
+    }
+
+    public ProductCardPageResponseDto getCategoryProducts(
+            String categoryUuid, int page, String sort, String country, String status,
+            BigDecimal minPrice, BigDecimal maxPrice) {
+        productListValidator.validateTopCategoryExists(productCategoryRepository
+                .existsByCategoryUuidAndDepthAndDeletedAtIsNull(
+                        categoryUuid, TOP_CATEGORY_DEPTH));
+
+        return getProducts(categoryUuid, page, sort, country, status, minPrice, maxPrice);
+    }
+
+    private ProductCardPageResponseDto getProducts(
+            String categoryUuid, int page, String sort, String country, String status,
+            BigDecimal minPrice, BigDecimal maxPrice) {
         productListValidator.validatePageNumber(page);
         ProductSortType sortType = productListValidator.validateSortType(sort);
         String countryName = resolveCountryName(country);
@@ -40,7 +57,7 @@ public class ProductListService {
         Pageable pageable = PageRequest.of(page - 1, PRODUCT_LIST_PAGE_SIZE);
 
         return ProductCardPageResponseDto.from(findProductCards(
-                sortType, countryName, productStatus, minPrice, maxPrice, pageable));
+                sortType, categoryUuid, countryName, productStatus, minPrice, maxPrice, pageable));
     }
 
     private String resolveCountryName(String country) {
@@ -64,17 +81,17 @@ public class ProductListService {
     }
 
     private Page<ProductCardResponseDto> findProductCards(
-            ProductSortType sortType, String countryName, Status status,
+            ProductSortType sortType, String categoryUuid, String countryName, Status status,
             BigDecimal minPrice, BigDecimal maxPrice, Pageable pageable) {
         return switch (sortType) {
             case LATEST -> productListRepository.findAllProductCardsLatest(
-                    countryName, status, minPrice, maxPrice, pageable);
+                    categoryUuid, countryName, status, minPrice, maxPrice, pageable);
             case POPULAR -> productListRepository.findAllProductCardsPopular(
-                    countryName, status, minPrice, maxPrice, pageable);
+                    categoryUuid, countryName, status, minPrice, maxPrice, pageable);
             case PRICE_ASC -> productListRepository.findAllProductCardsPriceAsc(
-                    countryName, status, minPrice, maxPrice, pageable);
+                    categoryUuid, countryName, status, minPrice, maxPrice, pageable);
             case PRICE_DESC -> productListRepository.findAllProductCardsPriceDesc(
-                    countryName, status, minPrice, maxPrice, pageable);
+                    categoryUuid, countryName, status, minPrice, maxPrice, pageable);
         };
     }
 

@@ -29,6 +29,9 @@ public interface ProductListRepository extends JpaRepository<ProductList, Long> 
             left join ProductCategory c on c.categoryUuid = l.categoryUuid
             left join c.parent cp
             where p.deletedAt is null
+                and (:categoryUuid is null
+                    or c.categoryUuid = :categoryUuid
+                    or cp.categoryUuid = :categoryUuid)
                 and (:country is null or (c.depth = 2 and c.name = :country))
                 and (:status is null or l.status = :status)
                 and (:minPrice is null or p.price >= :minPrice)
@@ -40,7 +43,11 @@ public interface ProductListRepository extends JpaRepository<ProductList, Long> 
             from ProductList l
             join Product p on p.productUuid = l.productUuid
             left join ProductCategory c on c.categoryUuid = l.categoryUuid
+            left join c.parent cp
             where p.deletedAt is null
+                and (:categoryUuid is null
+                    or c.categoryUuid = :categoryUuid
+                    or cp.categoryUuid = :categoryUuid)
                 and (:country is null or (c.depth = 2 and c.name = :country))
                 and (:status is null or l.status = :status)
                 and (:minPrice is null or p.price >= :minPrice)
@@ -52,6 +59,7 @@ public interface ProductListRepository extends JpaRepository<ProductList, Long> 
             """,
             countQuery = PRODUCT_COUNT_QUERY)
     Page<ProductCardResponseDto> findAllProductCardsLatest(
+            @Param("categoryUuid") String categoryUuid,
             @Param("country") String country, @Param("status") Status status,
             @Param("minPrice") BigDecimal minPrice, @Param("maxPrice") BigDecimal maxPrice,
             Pageable pageable);
@@ -63,6 +71,7 @@ public interface ProductListRepository extends JpaRepository<ProductList, Long> 
             """,
             countQuery = PRODUCT_COUNT_QUERY)
     Page<ProductCardResponseDto> findAllProductCardsPopular(
+            @Param("categoryUuid") String categoryUuid,
             @Param("country") String country, @Param("status") Status status,
             @Param("minPrice") BigDecimal minPrice, @Param("maxPrice") BigDecimal maxPrice,
             Pageable pageable);
@@ -72,6 +81,7 @@ public interface ProductListRepository extends JpaRepository<ProductList, Long> 
             """,
             countQuery = PRODUCT_COUNT_QUERY)
     Page<ProductCardResponseDto> findAllProductCardsPriceAsc(
+            @Param("categoryUuid") String categoryUuid,
             @Param("country") String country, @Param("status") Status status,
             @Param("minPrice") BigDecimal minPrice, @Param("maxPrice") BigDecimal maxPrice,
             Pageable pageable);
@@ -81,6 +91,7 @@ public interface ProductListRepository extends JpaRepository<ProductList, Long> 
             """,
             countQuery = PRODUCT_COUNT_QUERY)
     Page<ProductCardResponseDto> findAllProductCardsPriceDesc(
+            @Param("categoryUuid") String categoryUuid,
             @Param("country") String country, @Param("status") Status status,
             @Param("minPrice") BigDecimal minPrice, @Param("maxPrice") BigDecimal maxPrice,
             Pageable pageable);

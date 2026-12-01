@@ -13,4 +13,6 @@ public interface ProductCategoryRepository extends JpaRepository<ProductCategory
 
     boolean existsByDepthAndNameAndDeletedAtIsNull(Integer depth, String name);
 
+    boolean existsByCategoryUuidAndDepthAndDeletedAtIsNull(String categoryUuid, Integer depth);
+
 }
