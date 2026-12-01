@@ -14,7 +14,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional(readOnly = true)
@@ -59,11 +62,16 @@ public class ProductMainService {
 
     private List<ProductCardResponseDto> pickRandomProducts(
             List<ProductCardResponseDto> candidates) {
-        Collections.shuffle(candidates);
+        List<ProductCardResponseDto> uniqueCandidates = new ArrayList<>(candidates.stream()
+                .collect(Collectors.toMap(ProductCardResponseDto::getProductUuid,
+                        Function.identity(), (first, second) -> first, LinkedHashMap::new))
+                .values());
 
-        int returnCount = Math.min(MAIN_PRODUCT_DISPLAY_COUNT, candidates.size());
+        Collections.shuffle(uniqueCandidates);
 
-        return List.copyOf(candidates.subList(0, returnCount));
+        int returnCount = Math.min(MAIN_PRODUCT_DISPLAY_COUNT, uniqueCandidates.size());
+
+        return List.copyOf(uniqueCandidates.subList(0, returnCount));
     }
 
 }
