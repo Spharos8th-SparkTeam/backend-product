@@ -4,7 +4,6 @@ import com.spark.backend_product.product.dto.request.ProductSortType;
 import com.spark.backend_product.product.dto.response.ProductCardPageResponseDto;
 import com.spark.backend_product.product.dto.response.ProductCardResponseDto;
 import com.spark.backend_product.product.entity.custom.Status;
-import com.spark.backend_product.product.repository.ProductCategoryRepository;
 import com.spark.backend_product.product.repository.ProductListRepository;
 import com.spark.backend_product.product.validation.ProductListValidator;
 import java.math.BigDecimal;
@@ -21,13 +20,10 @@ import org.springframework.transaction.annotation.Transactional;
 public class ProductListService {
 
     private static final int PRODUCT_LIST_PAGE_SIZE = 25;
-    private static final int TOP_CATEGORY_DEPTH = 1;
-    private static final int COUNTRY_CATEGORY_DEPTH = 2;
-    private static final String ALL_STATUS = "all";
 
     private final ProductListRepository productListRepository;
-    private final ProductCategoryRepository productCategoryRepository;
     private final ProductListValidator productListValidator;
+    private final ProductFilterResolver productFilterResolver;
 
     public ProductCardPageResponseDto getAllProducts(
             int page, String sort, String country, String status,
@@ -38,9 +34,7 @@ public class ProductListService {
     public ProductCardPageResponseDto getCategoryProducts(
             String categoryUuid, int page, String sort, String country, String status,
             BigDecimal minPrice, BigDecimal maxPrice) {
-        productListValidator.validateTopCategoryExists(productCategoryRepository
-                .existsByCategoryUuidAndDepthAndDeletedAtIsNull(
-                        categoryUuid, TOP_CATEGORY_DEPTH));
+        productFilterResolver.validateTopCategoryExists(categoryUuid);
 
         return getProducts(categoryUuid, page, sort, country, status, minPrice, maxPrice);
     }
@@ -50,34 +44,14 @@ public class ProductListService {
             BigDecimal minPrice, BigDecimal maxPrice) {
         productListValidator.validatePageNumber(page);
         ProductSortType sortType = productListValidator.validateSortType(sort);
-        String countryName = resolveCountryName(country);
-        Status productStatus = resolveStatus(status);
+        String countryName = productFilterResolver.resolveCountryName(country);
+        Status productStatus = productFilterResolver.resolveStatus(status);
         productListValidator.validatePriceRange(minPrice, maxPrice);
 
         Pageable pageable = PageRequest.of(page - 1, PRODUCT_LIST_PAGE_SIZE);
 
         return ProductCardPageResponseDto.from(findProductCards(
                 sortType, categoryUuid, countryName, productStatus, minPrice, maxPrice, pageable));
-    }
-
-    private String resolveCountryName(String country) {
-        if (country == null || country.isBlank()) {
-            return null;
-        }
-
-        String countryName = country.trim();
-        productListValidator.validateCountryExists(productCategoryRepository
-                .existsByDepthAndNameAndDeletedAtIsNull(COUNTRY_CATEGORY_DEPTH, countryName));
-
-        return countryName;
-    }
-
-    private Status resolveStatus(String status) {
-        if (status == null || status.isBlank() || ALL_STATUS.equalsIgnoreCase(status.trim())) {
-            return null;
-        }
-
-        return productListValidator.validateStatus(status.trim());
     }
 
     private Page<ProductCardResponseDto> findProductCards(

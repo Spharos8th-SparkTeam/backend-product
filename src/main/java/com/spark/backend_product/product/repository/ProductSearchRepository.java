@@ -1,8 +1,11 @@
 package com.spark.backend_product.product.repository;
 
+import com.spark.backend_product.product.dto.request.ProductSortType;
 import com.spark.backend_product.product.dto.response.ProductCardResponseDto;
+import com.spark.backend_product.product.entity.custom.Status;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.TypedQuery;
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Locale;
 import java.util.stream.IntStream;
@@ -41,33 +44,53 @@ public class ProductSearchRepository {
             left join c.parent cp
             where p.deletedAt is null
                 and (%s)
-            order by p.createdAt desc, p.productId desc
+                %s
+            order by %s
             """;
 
     private static final String PRODUCT_COUNT_QUERY = """
             select count(l)
             from ProductList l
             join Product p on p.productUuid = l.productUuid
+            left join ProductCategory c on c.categoryUuid = l.categoryUuid
+            left join c.parent cp
             where p.deletedAt is null
                 and (%s)
+                %s
             """;
+
+    private static final String CATEGORY_CONDITION = """
+            and (c.categoryUuid = :categoryUuid or cp.categoryUuid = :categoryUuid)
+            """;
+    private static final String COUNTRY_CONDITION = "and (c.depth = 2 and c.name = :country)";
+    private static final String STATUS_CONDITION = "and l.status = :status";
+    private static final String MIN_PRICE_CONDITION = "and p.price >= :minPrice";
+    private static final String MAX_PRICE_CONDITION = "and p.price <= :maxPrice";
 
     private final EntityManager entityManager;
 
     public Page<ProductCardResponseDto> findProductCardsByKeywords(
-            List<String> keywords, Pageable pageable) {
+            List<String> keywords, String categoryUuid, String country, Status status,
+            BigDecimal minPrice, BigDecimal maxPrice, ProductSortType sortType,
+            Pageable pageable) {
         String keywordCondition = createKeywordCondition(keywords.size());
+        String filterCondition = createFilterCondition(
+                categoryUuid, country, status, minPrice, maxPrice);
 
         TypedQuery<ProductCardResponseDto> productCardQuery = entityManager.createQuery(
-                PRODUCT_CARD_QUERY.formatted(keywordCondition), ProductCardResponseDto.class);
+                PRODUCT_CARD_QUERY.formatted(
+                        keywordCondition, filterCondition, createOrderBy(sortType)),
+                ProductCardResponseDto.class);
         TypedQuery<Long> productCountQuery = entityManager.createQuery(
-                PRODUCT_COUNT_QUERY.formatted(keywordCondition), Long.class);
+                PRODUCT_COUNT_QUERY.formatted(keywordCondition, filterCondition), Long.class);
 
         for (int index = 0; index < keywords.size(); index++) {
             String likePattern = createLikePattern(keywords.get(index));
             productCardQuery.setParameter(KEYWORD_PARAMETER_PREFIX + index, likePattern);
             productCountQuery.setParameter(KEYWORD_PARAMETER_PREFIX + index, likePattern);
         }
+        setFilterParameters(productCardQuery, categoryUuid, country, status, minPrice, maxPrice);
+        setFilterParameters(productCountQuery, categoryUuid, country, status, minPrice, maxPrice);
 
         List<ProductCardResponseDto> productCards = productCardQuery
                 .setFirstResult((int) pageable.getOffset())
@@ -83,6 +106,59 @@ public class ProductSearchRepository {
                         + " escape '" + LIKE_ESCAPE_CHARACTER + "'")
                 .reduce((left, right) -> left + " or " + right)
                 .orElseThrow(() -> new IllegalArgumentException("keywords must not be empty"));
+    }
+
+    private String createFilterCondition(
+            String categoryUuid, String country, Status status,
+            BigDecimal minPrice, BigDecimal maxPrice) {
+        StringBuilder condition = new StringBuilder();
+        if (categoryUuid != null) {
+            condition.append(CATEGORY_CONDITION).append(' ');
+        }
+        if (country != null) {
+            condition.append(COUNTRY_CONDITION).append(' ');
+        }
+        if (status != null) {
+            condition.append(STATUS_CONDITION).append(' ');
+        }
+        if (minPrice != null) {
+            condition.append(MIN_PRICE_CONDITION).append(' ');
+        }
+        if (maxPrice != null) {
+            condition.append(MAX_PRICE_CONDITION).append(' ');
+        }
+
+        return condition.toString();
+    }
+
+    private void setFilterParameters(
+            TypedQuery<?> query, String categoryUuid, String country, Status status,
+            BigDecimal minPrice, BigDecimal maxPrice) {
+        if (categoryUuid != null) {
+            query.setParameter("categoryUuid", categoryUuid);
+        }
+        if (country != null) {
+            query.setParameter("country", country);
+        }
+        if (status != null) {
+            query.setParameter("status", status);
+        }
+        if (minPrice != null) {
+            query.setParameter("minPrice", minPrice);
+        }
+        if (maxPrice != null) {
+            query.setParameter("maxPrice", maxPrice);
+        }
+    }
+
+    private String createOrderBy(ProductSortType sortType) {
+        return switch (sortType) {
+            case LATEST -> "p.createdAt desc, p.productId desc";
+            case POPULAR -> "coalesce(pc.wishCount, 0L) desc, coalesce(pc.viewCount, 0L) desc, "
+                    + "p.productId desc";
+            case PRICE_ASC -> "p.price asc, p.createdAt desc, p.productId desc";
+            case PRICE_DESC -> "p.price desc, p.createdAt desc, p.productId desc";
+        };
     }
 
     private String createLikePattern(String keyword) {

@@ -1,8 +1,12 @@
 package com.spark.backend_product.product.service;
 
+import com.spark.backend_product.product.dto.request.ProductSortType;
 import com.spark.backend_product.product.dto.response.ProductCardPageResponseDto;
+import com.spark.backend_product.product.entity.custom.Status;
 import com.spark.backend_product.product.repository.ProductSearchRepository;
+import com.spark.backend_product.product.validation.ProductListValidator;
 import com.spark.backend_product.product.validation.ProductSearchValidator;
+import java.math.BigDecimal;
 import java.util.Arrays;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -21,18 +25,28 @@ public class ProductSearchService {
 
     private final ProductSearchRepository productSearchRepository;
     private final ProductSearchValidator productSearchValidator;
+    private final ProductListValidator productListValidator;
+    private final ProductFilterResolver productFilterResolver;
 
-    public ProductCardPageResponseDto searchProducts(String keyword, int page) {
+    public ProductCardPageResponseDto searchProducts(
+            String keyword, int page, String sort, String categoryUuid, String country,
+            String status, BigDecimal minPrice, BigDecimal maxPrice) {
         productSearchValidator.validatePageNumber(page);
         String validKeyword = productSearchValidator.validateKeyword(keyword);
+        ProductSortType sortType = productListValidator.validateSortType(sort);
+        String topCategoryUuid = productFilterResolver.resolveTopCategoryUuid(categoryUuid);
+        String countryName = productFilterResolver.resolveCountryName(country);
+        Status productStatus = productFilterResolver.resolveStatus(status);
+        productListValidator.validatePriceRange(minPrice, maxPrice);
 
         List<String> keywords = Arrays.stream(validKeyword.split(KEYWORD_DELIMITER_REGEX))
                 .distinct()
                 .toList();
         Pageable pageable = PageRequest.of(page - 1, PRODUCT_SEARCH_PAGE_SIZE);
 
-        return ProductCardPageResponseDto.from(
-                productSearchRepository.findProductCardsByKeywords(keywords, pageable));
+        return ProductCardPageResponseDto.from(productSearchRepository.findProductCardsByKeywords(
+                keywords, topCategoryUuid, countryName, productStatus, minPrice, maxPrice,
+                sortType, pageable));
     }
 
 }
