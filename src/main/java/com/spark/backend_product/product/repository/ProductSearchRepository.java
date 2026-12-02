@@ -104,7 +104,7 @@ public class ProductSearchRepository {
         return IntStream.range(0, keywordCount)
                 .mapToObj((index) -> "lower(p.title) like :" + KEYWORD_PARAMETER_PREFIX + index
                         + " escape '" + LIKE_ESCAPE_CHARACTER + "'")
-                .reduce((left, right) -> left + " or " + right)
+                .reduce((left, right) -> left + " and " + right)
                 .orElseThrow(() -> new IllegalArgumentException("keywords must not be empty"));
     }
 

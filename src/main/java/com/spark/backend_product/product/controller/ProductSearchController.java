@@ -23,11 +23,11 @@ public class ProductSearchController {
     private final ProductSearchService productSearchService;
 
     @Operation(summary = "검색 상품 목록 조회",
-            description = "상품명 기준으로 검색한 상품을 페이지당 25개씩 조회한다. 검색어는 필수이며 공백을 제외하고 1자 이상 50자 이하여야 한다. 검색어를 공백 기준으로 나눠 키워드 중 하나라도 상품명에 포함된 상품을 조회한다. 정렬은 최신순(기본값), 인기순(찜 수, 같으면 조회수), 낮은 가격순, 높은 가격순 중 선택한다. 1차 카테고리 UUID를 선택하면 해당 카테고리의 상품만 조회하며, 1차 카테고리가 아니거나 존재하지 않는 UUID는 404를 반환한다. 국가, 판매 상태, 가격대 필터는 전체 상품 목록 조회와 동일하다. 범위를 벗어난 페이지는 빈 목록을 반환한다.")
+            description = "상품명 기준으로 검색한 상품을 페이지당 25개씩 조회한다. 검색어는 필수이며 공백을 제외하고 1자 이상 50자 이하여야 한다. 검색어를 공백 기준으로 나눠 모든 키워드가 상품명에 포함된 상품만 조회한다. 정렬은 최신순(기본값), 인기순(찜 수, 같으면 조회수), 낮은 가격순, 높은 가격순 중 선택한다. 1차 카테고리 UUID를 선택하면 해당 카테고리의 상품만 조회하며, 1차 카테고리가 아니거나 존재하지 않는 UUID는 404를 반환한다. 국가, 판매 상태, 가격대 필터는 전체 상품 목록 조회와 동일하다. 범위를 벗어난 페이지는 빈 목록을 반환한다.")
     @GetMapping
     @ResponseBody
     public ProductCardPageResponseDto searchProducts(
-            @Parameter(description = "검색어 (공백 기준으로 분리하며 키워드 중 하나라도 포함된 상품 조회, 1~50자)", example = "미개봉")
+            @Parameter(description = "검색어 (공백 기준으로 분리하며 모든 키워드가 포함된 상품만 조회, 1~50자)", example = "미개봉")
             @RequestParam(required = false) String keyword,
             @Parameter(description = "페이지 번호 (1부터 시작)", example = "1")
             @RequestParam(defaultValue = "1") int page,

@@ -40,6 +40,8 @@ public class ProductSearchService {
         productListValidator.validatePriceRange(minPrice, maxPrice);
 
         List<String> keywords = Arrays.stream(validKeyword.split(KEYWORD_DELIMITER_REGEX))
+                .map(String::trim)
+                .filter((token) -> !token.isBlank())
                 .distinct()
                 .toList();
         Pageable pageable = PageRequest.of(page - 1, PRODUCT_SEARCH_PAGE_SIZE);
