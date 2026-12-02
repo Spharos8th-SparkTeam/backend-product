@@ -14,6 +14,7 @@ ReSpark(글로벌 완구 중고거래 플랫폼)의 **상품 서비스**입니�
 - 상품 등록 / 수정 / 삭제 / 상세 조회
 - 상품 목록 조회, 검색, 정렬(최신, 인기, 저가, 고가), 필터(물품 종류, 국가, 가격대, 판매 상태)
 - 메인페이지 신상품 / 인기상품 조회
+- 프로필(내 상점) 유저 판매중 / 판매완료 상품 조회 (커서 기반 무한 스크롤, 5x5)
 - 카테고리 관리 (1차: 물품 종류, 2차: 국가)
 - 상품 찜 등록 / 취소 / 목록 조회
 - 대표 이미지 AI 감지 기반 시세 조회
@@ -31,8 +32,9 @@ ReSpark(글로벌 완구 중고거래 플랫폼)의 **상품 서비스**입니�
 | 유저 판매중 상품 조회 | GET | `/api/v1/products/{userUuid}/sell?cursor={cursor}` | 커서 기반 무한 스크롤, 한 번에 25개(5x5). `userUuid`가 판매하는 상품 중 판매중(`ON_SALE`)인 상품만 최신 등록순으로 조회한다. 첫 요청은 `cursor` 없이 호출하고, 이후에는 응답의 `nextCursor`를 `cursor`로 전달한다. 응답은 `content`(상품 카드 목록), `size`, `hasNext`, `nextCursor`이며 `hasNext`가 `false`이면 `nextCursor`는 `null`이다. `userUuid`가 36자가 아니면 400(4012), `cursor`가 36자가 아니거나 존재하지 않는 상품 UUID이면 400(4013)이다 |
 | 유저 판매완료 상품 조회 | GET | `/api/v1/products/{userUuid}/sold?cursor={cursor}` | 커서 기반 무한 스크롤, 한 번에 25개(5x5). `userUuid`가 판매하는 상품 중 판매완료(`SOLD`)인 상품만 최신 등록순으로 조회한다. 요청·응답·검증 규칙은 유저 판매중 상품 조회와 동일하다 |
 
-- 위 API는 로그인 없이 호출할 수 있다. (`SecurityConfig`의 공개 GET 경로)
+- 위 API는 로그인 없이 호출할 수 있다. (`SecurityConfig`의 공개 GET 경로: `/api/v1/products`, `/api/v1/products/categories`, `/api/v1/products/categories/*`, `/api/v1/products/main/**`, `/api/v1/products/*/sell`, `/api/v1/products/*/sold`)
 - 메인페이지 목록은 후보가 25개 또는 5개 미만이어도 에러 없이 있는 만큼만 반환한다.
+- 유저 판매중/판매완료 조회는 같은 `ProductUserPage*` 구조와 `ProductCardResponseDto`를 재사용하며, 판매 상태(`ON_SALE` / `SOLD`)만 다르다.
 - 나머지 기능은 순차적으로 구현한다.
 
 ## 기술 스택
@@ -61,6 +63,32 @@ ReSpark(글로벌 완구 중고거래 플랫폼)의 **상품 서비스**입니�
 
 전체 구성은 [`docs/project-overview.md`](docs/project-overview.md)를 참고한다.
 
+## 전체 아키텍처
+
+```
+[ Frontend ] → [ Gateway ] → [ Eureka ]
+                    │
+        ┌───────────┼───────────┐
+        ▼           ▼           ▼
+      user      product     (기타 MSA 서비스)
+```
+
+- 클라이언트 요청은 API Gateway를 통해 서비스별 경로로 라우팅된다.
+- 상품 서비스 API 경로 접두사는 `/api/v1/products/**`이다.
+- 상세 아키텍처와 담당 R&R은 [`docs/project-overview.md`](docs/project-overview.md)를 참고한다.
+
+## 서비스 간 통신 방식
+
+- 다른 MSA 서비스의 DB에 직접 접근하지 않는다.
+- 서비스 간 통신은 각 서비스가 제공하는 API로 한다. 요청·응답은 DTO로 전달한다.
+- 상품 서비스는 판매자 UUID 등 식별자만 보관하며, 회원 상세는 회원 서비스 API를 통해 조회하는 방식을 전제로 한다.
+- 현재 구현된 상품 조회 API는 상품 서비스 단독으로 동작한다.
+
+## Kafka 이벤트 구성
+
+- 현재 상품 서비스에서는 Kafka Producer/Consumer를 사용하지 않는다.
+- 결제·알림 등 다른 서비스의 Kafka 활용은 [`docs/project-overview.md`](docs/project-overview.md)를 참고한다.
+
 ## 디렉터리 구조
 
 ```
@@ -72,7 +100,9 @@ backend-product
 │   ├── api-spec.md           # API 정의서
 │   ├── schema.sql            # DB 스키마
 │   ├── dummy-data.sql        # 더미 데이터 (상품 30개)
-│   └── dummy-data-user-sell.sql  # 유저 판매중 상품 무한 스크롤 확인용 추가 더미 데이터 (상품 30개)
+│   └── dummy-data-user-sell.sql  # 유저 판매중/판매완료 확인용 추가 더미 데이터 (상품 30개)
+├── src/main/resources/
+│   └── application.yaml      # 로컬 서버·DB·JPA 설정
 └── src/main/java/com/spark/backend_product/
     ├── BackendProductApplication.java
     ├── common/
@@ -86,7 +116,7 @@ backend-product
         ├── validation/       # ProductMainValidator, ProductListValidator, ProductSearchValidator, ProductUserPageValidator
         ├── dto/response/     # ProductCardResponseDto, ProductCardPageResponseDto, ProductUserPageResponseDto, ProductCategoryResponseDto
         ├── dto/request/      # ProductSortType
-        └── entity/           # Product, ProductList, ProductCount, ProductMedia 등
+        └── entity/           # Product, ProductList, ProductCategory, ProductCount, ProductMedia, ProductWish, ProductSoldPrice, ProductAiRecognition
             └── custom/       # Status (ON_SALE, RESERVED, SOLD)
 ```
 
@@ -102,12 +132,26 @@ backend-product
 | `CustomAuthenticationEntryPoint` | 인증 실패(401) 응답 |
 | `CustomAccessDeniedHandler` | 권한 없음(403) 응답 |
 
-## 실행 방법
+## 실행 방법 및 환경 설정
 
 ### 사전 준비
 
 - JDK 17
 - MySQL (로컬 `localhost:3306`, 데이터베이스 `product`)
+
+### 환경 설정
+
+현재 로컬 설정은 `src/main/resources/application.yaml`에 있다.
+
+| 항목 | 설정 위치 | 기본값(로컬) |
+| :--- | :--- | :--- |
+| 서버 포트 | `server.port` | `8080` |
+| DB URL | `spring.datasource.url` | `jdbc:mysql://localhost:3306/product?...` |
+| DB 사용자/비밀번호 | `spring.datasource.username` / `password` | 로컬 개발용 값 |
+| JPA DDL | `spring.jpa.hibernate.ddl-auto` | `update` |
+
+- 비밀번호, JWT Secret, API Key 등 Secret은 README와 소스에 올리지 않는다.
+- 환경별로 바뀌는 값은 이후 `.env` / 환경변수로 분리할 예정이며, 현재는 로컬 `application.yaml`을 사용한다.
 
 ### 실행
 
@@ -120,7 +164,6 @@ gradlew.bat bootRun
 ```
 
 - 서버 포트: `8080`
-- DB 접속 정보는 `src/main/resources/application.yaml`의 로컬 설정을 따른다.
 - 테이블은 `spring.jpa.hibernate.ddl-auto: update` 설정으로 서버를 처음 실행할 때 자동 생성된다.
 
 ### 빌드 및 테스트
@@ -168,14 +211,15 @@ gradlew.bat bootRun
 
 4. 서버를 실행하고 `GET /api/v1/products/main/new`, `GET /api/v1/products/main/popular`로 확인한다.
 
-### 유저 판매중 상품 무한 스크롤 확인용 추가 더미 데이터
+### 유저 판매중/판매완료 상품 확인용 추가 더미 데이터
 
 `docs/dummy-data-user-sell.sql`은 `docs/dummy-data.sql`을 넣은 뒤 실행하는 추가 스크립트이다.
 
-- 1번 회원(`a304f8d0-eb2a-11f1-984c-b687d306fb7b`)이 판매하는 상품 30개(번호 31~60)를 추가한다. 판매중 26개, 예약중 2개, 판매완료 2개이며, 기존 판매중 3개를 더해 판매중 상품이 29개가 된다. 25개 + 4개로 나눠 조회된다.
+- 1번 회원(`a304f8d0-eb2a-11f1-984c-b687d306fb7b`)이 판매하는 상품 30개(번호 31~60)를 추가한다. 판매중 26개, 예약중 2개, 판매완료 2개이며, 기존 판매중 3개를 더해 판매중 상품이 29개가 된다. 판매중 조회는 25개 + 4개로 나눠 조회된다.
 - 등록 시각을 2개씩 같은 값으로 넣어 등록 시각이 같을 때의 정렬도 확인할 수 있다.
 - 스크립트 상단에 31~60번 상품만 지우는 쿼리가 있어 다시 실행해도 중복되지 않는다.
-- 확인: `GET /api/v1/products/a304f8d0-eb2a-11f1-984c-b687d306fb7b/sell`로 25개와 `nextCursor`를 받고, 그 값을 `cursor`로 전달해 나머지 4개를 받는다.
+- 판매중 확인: `GET /api/v1/products/a304f8d0-eb2a-11f1-984c-b687d306fb7b/sell`로 25개와 `nextCursor`를 받고, 그 값을 `cursor`로 전달해 나머지 4개를 받는다.
+- 판매완료 확인: `GET /api/v1/products/a304f8d0-eb2a-11f1-984c-b687d306fb7b/sold`로 판매완료(`SOLD`) 상품만 조회한다. 기본 더미와 추가 더미의 판매완료 상품이 함께 반환된다.
 
 ### 재실행
 
