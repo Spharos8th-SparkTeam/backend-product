@@ -18,6 +18,8 @@ public enum ErrorCode {
     INVALID_PRICE(400, 4009, "가격은 0 이상이어야 합니다"),
     INVALID_PRICE_RANGE(400, 4010, "최저가는 최고가보다 클 수 없습니다"),
     INVALID_SEARCH_KEYWORD(400, 4011, "검색어는 공백을 제외하고 1자 이상 50자 이하로 입력해야 합니다"),
+    INVALID_USER_UUID(400, 4012, "유효하지 않은 유저 UUID입니다"),
+    INVALID_CURSOR(400, 4013, "유효하지 않은 커서입니다"),
 
     //HTTP 401 Unauthorized (code:4100~4199)
     INVALID_JWT(401, 4100, "유효하지 않은 JWT 토큰입니다."),
