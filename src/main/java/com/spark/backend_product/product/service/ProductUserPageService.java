@@ -24,12 +24,21 @@ public class ProductUserPageService {
     private final ProductUserPageValidator productUserPageValidator;
 
     public ProductUserPageResponseDto getUserSellingProducts(String userUuid, String cursor) {
+        return getUserProductsByStatus(userUuid, cursor, Status.ON_SALE);
+    }
+
+    public ProductUserPageResponseDto getUserSoldProducts(String userUuid, String cursor) {
+        return getUserProductsByStatus(userUuid, cursor, Status.SOLD);
+    }
+
+    private ProductUserPageResponseDto getUserProductsByStatus(
+            String userUuid, String cursor, Status status) {
         String validUserUuid = productUserPageValidator.validateUserUuid(userUuid);
         String validCursor = productUserPageValidator.validateCursor(cursor);
 
         Pageable pageable = PageRequest.of(0, PRODUCT_USER_PAGE_SIZE + 1);
         List<ProductCardResponseDto> productCards = findProductCards(
-                validUserUuid, validCursor, pageable);
+                validUserUuid, validCursor, status, pageable);
 
         boolean hasNext = productCards.size() > PRODUCT_USER_PAGE_SIZE;
         List<ProductCardResponseDto> content = hasNext
@@ -40,17 +49,17 @@ public class ProductUserPageService {
     }
 
     private List<ProductCardResponseDto> findProductCards(
-            String userUuid, String cursor, Pageable pageable) {
+            String userUuid, String cursor, Status status, Pageable pageable) {
         if (cursor == null) {
             return productUserPageRepository.findFirstUserProductCards(
-                    userUuid, Status.ON_SALE, pageable);
+                    userUuid, status, pageable);
         }
 
         Product cursorProduct = productUserPageValidator.validateCursorProductExists(
                 productUserPageRepository.findProductByProductUuid(cursor));
 
         return productUserPageRepository.findNextUserProductCards(
-                userUuid, Status.ON_SALE, cursorProduct.getCreatedAt(),
+                userUuid, status, cursorProduct.getCreatedAt(),
                 cursorProduct.getProductId(), pageable);
     }
 

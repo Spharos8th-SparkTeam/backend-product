@@ -33,4 +33,16 @@ public class ProductUserPageController {
         return productUserPageService.getUserSellingProducts(userUuid, cursor);
     }
 
+    @Operation(summary = "유저 판매완료 상품 조회",
+            description = "userUuid에 해당하는 유저가 등록한 상품 중 판매 상태가 판매완료인 상품을 최신 등록순으로 25개(5x5)씩 조회하는 커서 기반 무한 스크롤 API이다. 첫 요청은 cursor 없이 호출하고, 이후에는 응답의 nextCursor를 cursor로 전달해 다음 25개를 조회한다. hasNext가 false이면 더 이상 조회할 상품이 없다. 존재하지 않는 cursor는 400을 반환한다.")
+    @GetMapping("/{userUuid}/sold")
+    @ResponseBody
+    public ProductUserPageResponseDto getUserSoldProducts(
+            @Parameter(description = "조회할 유저 UUID", example = "a304f8d0-eb2a-11f1-984c-b687d306fb7b")
+            @PathVariable String userUuid,
+            @Parameter(description = "이전 응답의 nextCursor. 생략하면 첫 25개를 조회한다", example = "dddddddd-0000-4000-a000-000000000055")
+            @RequestParam(required = false) String cursor) {
+        return productUserPageService.getUserSoldProducts(userUuid, cursor);
+    }
+
 }
