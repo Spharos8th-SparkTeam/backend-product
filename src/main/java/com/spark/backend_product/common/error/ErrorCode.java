@@ -20,6 +20,7 @@ public enum ErrorCode {
     INVALID_SEARCH_KEYWORD(400, 4011, "검색어는 공백을 제외하고 1자 이상 50자 이하로 입력해야 합니다"),
     INVALID_USER_UUID(400, 4012, "유효하지 않은 유저 UUID입니다"),
     INVALID_CURSOR(400, 4013, "유효하지 않은 커서입니다"),
+    INVALID_PRODUCT_UUID(400, 4014, "유효하지 않은 상품 UUID입니다"),
 
     //HTTP 401 Unauthorized (code:4100~4199)
     INVALID_JWT(401, 4100, "유효하지 않은 JWT 토큰입니다."),
@@ -30,6 +31,7 @@ public enum ErrorCode {
 
     //HTTP 404 Not Found (code:4400~4499)
     PRODUCT_CATEGORY_NOT_FOUND(404, 4400, "물품 카테고리를 찾을 수 없습니다"),
+    PRODUCT_NOT_FOUND(404, 4401, "상품을 찾을 수 없습니다"),
 
     //HTTP 500 InternalServer Error (code:5000~5099)
     INTERNAL_SERVER_ERROR(500,5000,"서버 내부 오류입니다"),
