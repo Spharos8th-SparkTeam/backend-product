@@ -28,11 +28,12 @@ ReSpark(글로벌 완구 중고거래 플랫폼)의 **상품 서비스**입니�
 | 메인페이지 인기 상품 목록 조회 | GET | `/api/v1/products/main/popular` | 찜 수 → 조회수 순 상위 25개 중 랜덤 5개, 판매완료 제외, 같은 상품은 한 번만 반환(신상품 목록과는 겹칠 수 있음) |
 | 전체 상품 목록 조회 | GET | `/api/v1/products/categories/all?page=1&sort=latest&country=일본&status=on_sale&minPrice=10&maxPrice=100` | 페이지당 25개, `page`는 1부터 시작. `sort`는 `latest`(최신순, 기본값) / `popular`(찜 수 → 조회수) / `price_asc`(낮은 가격순) / `price_desc`(높은 가격순). `country`는 선택이며 일본, 중국, 대만, 미국, 덴마크, 체코, 독일 중 하나를 주면 해당 국가 상품만 조회한다(생략 시 전체 국가). `status`는 선택이며 `all`(전체, 기본값) / `on_sale`(판매중) / `reserved`(예약중) / `sold`(판매완료) 중 하나를 주면 해당 판매 상태의 상품만 조회한다. 그 외 값은 400(4008)이다. `minPrice`(최저가)와 `maxPrice`(최고가)는 선택이며 달러 단위 0 이상의 숫자다. 입력하면 최저가 이상 최고가 이하의 상품만 조회하고, 하나만 줘도 된다. 음수는 400(4009), 최저가가 최고가보다 크면 400(4010)이다 |
 | 카테고리 상품 목록 조회 | GET | `/api/v1/products/categories/{categoryUuid}?page=1&sort=latest&country=일본&status=on_sale&minPrice=10&maxPrice=100` | 전체 상품 목록 조회와 정렬, 페이징, 필터, 응답 형식이 같고 `categoryUuid`에 해당하는 1차 카테고리(물품 종류)의 상품만 조회한다. 존재하지 않거나 1차 카테고리가 아닌 UUID는 404(4400)이다 |
-| 검색한 상품 목록 조회 | GET | `/api/v1/products?keyword=도자기 접시&page=1&sort=latest&categoryUuid={categoryUuid}&country=일본&status=on_sale&minPrice=10&maxPrice=100` | 상품명 기준 검색, 페이지당 25개이며 `page`는 1부터 시작. `keyword`는 필수이며 공백을 제외하고 1자 이상 50자 이하여야 한다. 검색어를 공백 기준으로 나눠 모든 키워드가 상품명에 포함된 상품만 조회한다(AND 조건, 대소문자 구분 없음). 위반 시 400(4011)이다. 정렬(`sort`), 국가(`country`), 판매 상태(`status`), 가격대(`minPrice`, `maxPrice`)는 전체 상품 목록 조회와 같은 규칙이다. `categoryUuid`는 선택이며 1차 카테고리(물품 종류) UUID를 주면 해당 카테고리의 상품만 조회한다(생략 시 전체 카테고리). 존재하지 않거나 1차 카테고리가 아닌 UUID는 404(4400)이다 |
+| 검색한 상품 목록 조회 | GET | `/api/v1/products?keyword=도자기 접시&page=1&sort=latest&categoryUuid={categoryUuid}&country=일본&status=on_sale&minPrice=10&maxPrice=100` | 상품명 기준 검색, 페이지당 25개이며 `page`는 1부터 시작. `keyword`는 필수이며 공백을 제외하고 1자 이상 50자 이하여야 한다. 검색어를 공백 기준으로 나눠 모든 키워드가 상품명에 포함된 상품만 조회한다(AND 조건, 대소문자 구분 없음). 연속 공백은 빈 키워드로 취급하지 않는다. 위반 시 400(4011)이다. 정렬(`sort`), 국가(`country`), 판매 상태(`status`), 가격대(`minPrice`, `maxPrice`)는 전체 상품 목록 조회와 같은 규칙이다. `categoryUuid`는 선택이며 1차 카테고리(물품 종류) UUID를 주면 해당 카테고리의 상품만 조회한다(생략 시 전체 카테고리). 존재하지 않거나 1차 카테고리가 아닌 UUID는 404(4400)이다 |
+| 판매 상품 상세 조회 | GET | `/api/v1/products/{productUuid}` | `productUuid`에 해당하는 상품의 상세 정보를 조회한다. 응답은 상품 UUID, 사진/동영상 목록(`medias`, `sortOrder` 오름차순), 상품명, 가격(달러), 상세 설명, 조회수, 찜 수, 판매 상태, 1차 카테고리(물품 종류), 2차 카테고리(국가, 없으면 `null`), 등록 날짜, 판매자 UUID이다. 판매자 UUID 외의 판매자 정보(닉네임, 별점 등)는 포함하지 않는다. `productUuid`가 없거나 36자가 아니면 400(4014), 존재하지 않거나 삭제된 상품은 404(4401)이다 |
 | 유저 판매중 상품 조회 | GET | `/api/v1/products/{userUuid}/sell?cursor={cursor}` | 커서 기반 무한 스크롤, 한 번에 25개(5x5). `userUuid`가 판매하는 상품 중 판매중(`ON_SALE`)인 상품만 최신 등록순으로 조회한다. 첫 요청은 `cursor` 없이 호출하고, 이후에는 응답의 `nextCursor`를 `cursor`로 전달한다. 응답은 `content`(상품 카드 목록), `size`, `hasNext`, `nextCursor`이며 `hasNext`가 `false`이면 `nextCursor`는 `null`이다. `userUuid`가 36자가 아니면 400(4012), `cursor`가 36자가 아니거나 존재하지 않는 상품 UUID이면 400(4013)이다 |
 | 유저 판매완료 상품 조회 | GET | `/api/v1/products/{userUuid}/sold?cursor={cursor}` | 커서 기반 무한 스크롤, 한 번에 25개(5x5). `userUuid`가 판매하는 상품 중 판매완료(`SOLD`)인 상품만 최신 등록순으로 조회한다. 요청·응답·검증 규칙은 유저 판매중 상품 조회와 동일하다 |
 
-- 위 API는 로그인 없이 호출할 수 있다. (`SecurityConfig`의 공개 GET 경로: `/api/v1/products`, `/api/v1/products/categories`, `/api/v1/products/categories/*`, `/api/v1/products/main/**`, `/api/v1/products/*/sell`, `/api/v1/products/*/sold`)
+- 위 API는 로그인 없이 호출할 수 있다. (`SecurityConfig`의 공개 GET 경로: `/api/v1/products`, `/api/v1/products/categories`, `/api/v1/products/categories/*`, `/api/v1/products/main/**`, `/api/v1/products/*`, `/api/v1/products/*/sell`, `/api/v1/products/*/sold`)
 - 메인페이지 목록은 후보가 25개 또는 5개 미만이어도 에러 없이 있는 만큼만 반환한다.
 - 유저 판매중/판매완료 조회는 같은 `ProductUserPage*` 구조와 `ProductCardResponseDto`를 재사용하며, 판매 상태(`ON_SALE` / `SOLD`)만 다르다.
 - 나머지 기능은 순차적으로 구현한다.
@@ -45,6 +46,7 @@ ReSpark(글로벌 완구 중고거래 플랫폼)의 **상품 서비스**입니�
 | 빌드 | Gradle |
 | 데이터베이스 | MySQL, Spring Data JPA |
 | 보안 | Spring Security, JWT (jjwt 0.12.6) |
+| 서비스 디스커버리 | Spring Cloud Netflix Eureka Client |
 | API 문서 | springdoc-openapi (Swagger UI) |
 | 기타 | Lombok |
 | CI/CD | GitHub Actions, Docker |
@@ -94,6 +96,7 @@ ReSpark(글로벌 완구 중고거래 플랫폼)의 **상품 서비스**입니�
 ```
 backend-product
 ├── .github/workflows/        # CI/CD (GitHub Actions)
+├── Dockerfile                # 상품 서비스 컨테이너 이미지
 ├── docs/
 │   ├── project-overview.md   # 아키텍처 개요
 │   ├── feature-spec.md       # 기능 명세서
@@ -102,7 +105,8 @@ backend-product
 │   ├── dummy-data.sql        # 더미 데이터 (상품 30개)
 │   └── dummy-data-user-sell.sql  # 유저 판매중/판매완료 확인용 추가 더미 데이터 (상품 30개)
 ├── src/main/resources/
-│   └── application.yaml      # 로컬 서버·DB·JPA 설정
+│   ├── application.yaml      # 로컬 서버·DB·JPA·Eureka 설정
+│   └── application-dev.yaml  # 개발(dev) 프로파일 설정
 └── src/main/java/com/spark/backend_product/
     ├── BackendProductApplication.java
     ├── common/
@@ -110,11 +114,11 @@ backend-product
     │   ├── entity/           # BaseEntity (createdAt, updatedAt)
     │   └── error/            # 공통 예외 처리
     └── product/
-        ├── controller/       # ProductMainController, ProductListController, ProductSearchController, ProductUserPageController
-        ├── service/          # ProductMainService, ProductListService, ProductSearchService, ProductUserPageService, ProductFilterResolver
-        ├── repository/       # ProductMainRepository, ProductListRepository, ProductCategoryRepository, ProductSearchRepository, ProductUserPageRepository
-        ├── validation/       # ProductMainValidator, ProductListValidator, ProductSearchValidator, ProductUserPageValidator
-        ├── dto/response/     # ProductCardResponseDto, ProductCardPageResponseDto, ProductUserPageResponseDto, ProductCategoryResponseDto
+        ├── controller/       # ProductMainController, ProductListController, ProductSearchController, ProductDetailController, ProductUserPageController
+        ├── service/          # ProductMainService, ProductListService, ProductSearchService, ProductDetailService, ProductUserPageService, ProductFilterResolver
+        ├── repository/       # ProductMainRepository, ProductListRepository, ProductCategoryRepository, ProductSearchRepository, ProductDetailRepository, ProductUserPageRepository
+        ├── validation/       # ProductMainValidator, ProductListValidator, ProductSearchValidator, ProductDetailValidator, ProductUserPageValidator
+        ├── dto/response/     # ProductCardResponseDto, ProductCardPageResponseDto, ProductUserPageResponseDto, ProductCategoryResponseDto, ProductDetailResponseDto, ProductDetailQueryDto, ProductDetailMediaResponseDto
         ├── dto/request/      # ProductSortType
         └── entity/           # Product, ProductList, ProductCategory, ProductCount, ProductMedia, ProductWish, ProductSoldPrice, ProductAiRecognition
             └── custom/       # Status (ON_SALE, RESERVED, SOLD)
@@ -141,17 +145,19 @@ backend-product
 
 ### 환경 설정
 
-현재 로컬 설정은 `src/main/resources/application.yaml`에 있다.
+현재 로컬 설정은 `src/main/resources/application.yaml`에 있다. 개발 환경은 `application-dev.yaml`을 사용한다.
 
 | 항목 | 설정 위치 | 기본값(로컬) |
 | :--- | :--- | :--- |
 | 서버 포트 | `server.port` | `8080` |
+| 애플리케이션 이름 | `spring.application.name` | `backend-product` |
 | DB URL | `spring.datasource.url` | `jdbc:mysql://localhost:3306/product?...` |
 | DB 사용자/비밀번호 | `spring.datasource.username` / `password` | 로컬 개발용 값 |
 | JPA DDL | `spring.jpa.hibernate.ddl-auto` | `update` |
+| Eureka | `eureka.client.service-url.defaultZone` | `http://localhost:8761/eureka/` |
 
 - 비밀번호, JWT Secret, API Key 등 Secret은 README와 소스에 올리지 않는다.
-- 환경별로 바뀌는 값은 이후 `.env` / 환경변수로 분리할 예정이며, 현재는 로컬 `application.yaml`을 사용한다.
+- 환경별로 바뀌는 값은 이후 `.env` / 환경변수로 분리할 예정이며, 현재는 로컬 `application.yaml`과 `application-dev.yaml`을 사용한다.
 
 ### 실행
 
@@ -209,7 +215,7 @@ gradlew.bat bootRun
 
     MySQL Workbench에서는 `docs/dummy-data.sql`을 열어 전체 실행한다. 스크립트 상단에 `USE product;`가 있으므로 스키마를 따로 선택하지 않아도 된다.
 
-4. 서버를 실행하고 `GET /api/v1/products/main/new`, `GET /api/v1/products/main/popular`로 확인한다.
+4. 서버를 실행하고 `GET /api/v1/products/main/new`, `GET /api/v1/products/main/popular`, `GET /api/v1/products/{productUuid}`로 확인한다. 상세 조회 예시는 `GET /api/v1/products/dddddddd-0000-4000-a000-000000000001`이다.
 
 ### 유저 판매중/판매완료 상품 확인용 추가 더미 데이터
 
