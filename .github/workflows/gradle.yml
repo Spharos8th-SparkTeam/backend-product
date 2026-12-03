@@ -139,6 +139,8 @@ jobs:
               -e SPRING_DATASOURCE_USERNAME \
               -e SPRING_DATASOURCE_PASSWORD \
               -e SPRING_PROFILES_ACTIVE=prod \
+              -e EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka:8761/eureka/ \
+              -e EUREKA_INSTANCE_PREFER_IP_ADDRESS=true \
               "$IMAGE"
             test "$(docker inspect -f '{{.State.Running}}' product-service)" = true
             docker ps --filter "name=^/product-service$"
