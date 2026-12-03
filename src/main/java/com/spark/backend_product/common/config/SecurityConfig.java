@@ -28,6 +28,7 @@ public class SecurityConfig {
             "/api/v1/products/categories",
             "/api/v1/products/categories/*",
             "/api/v1/products/main/**",
+            "/api/v1/products/*",
             "/api/v1/products/*/sell",
             "/api/v1/products/*/sold",
     };
