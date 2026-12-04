@@ -33,6 +33,12 @@ public class SecurityConfig {
             "/api/v1/products/*/sold",
     };
 
+    // [현재 임시 처리 방식] 인증 미적용으로 상품 등록 POST 경로를 공개한다
+    // [향후 변경 계획] Spring Security 인증 적용 후 해당 POST permitAll 설정을 제거한다
+    private static final String[] PUBLIC_POST_PATHS = {
+            "/api/v1/products/*",
+    };
+
     private final CustomAuthenticationEntryPoint customAuthenticationEntryPoint;
     private final CustomAccessDeniedHandler customAccessDeniedHandler;
 
@@ -47,6 +53,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests((auth) -> auth
                         .requestMatchers(SWAGGER_PATHS).permitAll()
                         .requestMatchers(HttpMethod.GET, PUBLIC_GET_PATHS).permitAll()
+                        .requestMatchers(HttpMethod.POST, PUBLIC_POST_PATHS).permitAll()
                         .anyRequest().authenticated())
                 .exceptionHandling((exception) -> exception
                         .authenticationEntryPoint(customAuthenticationEntryPoint)
