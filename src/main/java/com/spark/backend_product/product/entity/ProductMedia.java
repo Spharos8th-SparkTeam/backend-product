@@ -57,4 +57,8 @@ public class ProductMedia extends BaseEntity {
         this.fileName = fileName;
         this.fileSize = fileSize;
     }
+
+    public void markDeleted(LocalDateTime deletedAt) {
+        this.deletedAt = deletedAt;
+    }
 }

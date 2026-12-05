@@ -34,9 +34,10 @@ ReSpark(글로벌 완구 중고거래 플랫폼)의 **상품 서비스**입니�
 | 유저 판매완료 상품 조회 | GET | `/api/v1/products/{userUuid}/sold?cursor={cursor}` | 커서 기반 무한 스크롤, 한 번에 25개(5x5). `userUuid`가 판매하는 상품 중 판매완료(`SOLD`)인 상품만 최신 등록순으로 조회한다. 요청·응답·검증 규칙은 유저 판매중 상품 조회와 동일하다 |
 | 상품 등록 | POST | `/api/v1/products` | 요청 헤더 `X-Member-UUID`의 회원 UUID가 게이트웨이가 서명한 `X-Internal-Token`의 로그인 UUID와 일치할 때만 등록한다. 상품명, 설명, 가격, 2차 카테고리(국가), 판매 상태를 받아 `product`/`product_list`/`product_count`/`product_media`를 단일 트랜잭션으로 생성한다. 이미지는 요청으로 받지 않으며 `thumbnailed=1` 더미 미디어 1건을 자동 생성한다 |
 | 상품 수정 | PUT | `/api/v1/products/{productUuid}` | 해당 상품의 판매자만 수정한다. 요청 헤더 `X-Member-UUID`가 `X-Internal-Token` 로그인 UUID와 일치해야 한다. 상품명, 설명, 가격, 2차 카테고리(국가), 판매 상태를 받아 `product`/`product_list`/`product_count`/`product_media`를 단일 트랜잭션으로 수정한다. `delivery_fee_included`는 요청으로 받지 않으며 `false(0)`로 저장한다. 이미지는 요청으로 받지 않으며 기존 `product_media`를 유지한다. 판매완료(`SOLD`) 상태를 유지한 채 다른 필드를 바꾸면 400(4020)이고, 판매중(`ON_SALE`)으로 바꾸면 다른 필드도 함께 수정할 수 있다. `productUuid`가 없거나 36자가 아니면 400(4014), 없거나 삭제된 상품은 404(4401), 판매자가 아니면 403(4300)이다 |
+| 상품 삭제 | DELETE | `/api/v1/products/{productUuid}` | 해당 상품의 판매자만 삭제한다. 요청 헤더 `X-Member-UUID`가 `X-Internal-Token` 로그인 UUID와 일치해야 한다. `product`/`product_list`/`product_count`/`product_media`/`product_wish`를 단일 트랜잭션으로 변경한다. `product`/`product_list`/`product_media`는 soft delete로 DB에 유지하고, `product_count`와 `product_wish`는 hard delete한다. 이미지는 S3 연동 없이 `product_media.deleted_at`만 설정한다. `productUuid`가 없거나 36자가 아니면 400(4014), 없거나 삭제된 상품은 404(4401), 판매자가 아니면 403(4300)이다 |
 
 - 조회 API는 로그인 없이 호출할 수 있다. (`SecurityConfig`의 공개 GET 경로: `/api/v1/products`, `/api/v1/products/categories`, `/api/v1/products/categories/*`, `/api/v1/products/main/**`, `/api/v1/products/*`, `/api/v1/products/*/sell`, `/api/v1/products/*/sold`)
-- 상품 등록/수정은 게이트웨이 인증 후 `LoginMember`가 `X-Internal-Token`과 `X-Member-UUID` 일치를 검증한다.
+- 상품 등록/수정/삭제는 게이트웨이 인증 후 `LoginMember`가 `X-Internal-Token`과 `X-Member-UUID` 일치를 검증한다.
 - 메인페이지 목록은 후보가 25개 또는 5개 미만이어도 에러 없이 있는 만큼만 반환한다.
 - 유저 판매중/판매완료 조회는 같은 `ProductUserPage*` 구조와 `ProductCardResponseDto`를 재사용하며, 판매 상태(`ON_SALE` / `SOLD`)만 다르다.
 - 나머지 기능은 순차적으로 구현한다.
@@ -117,12 +118,12 @@ backend-product
     │   ├── entity/           # BaseEntity (createdAt, updatedAt)
     │   └── error/            # 공통 예외 처리
     └── product/
-        ├── controller/       # ProductMainController, ProductListController, ProductSearchController, ProductDetailController, ProductUserPageController
-        ├── service/          # ProductMainService, ProductListService, ProductSearchService, ProductDetailService, ProductUserPageService, ProductFilterResolver
-        ├── repository/       # ProductMainRepository, ProductListRepository, ProductCategoryRepository, ProductSearchRepository, ProductDetailRepository, ProductUserPageRepository
-        ├── validation/       # ProductMainValidator, ProductListValidator, ProductSearchValidator, ProductDetailValidator, ProductUserPageValidator
-        ├── dto/response/     # ProductCardResponseDto, ProductCardPageResponseDto, ProductUserPageResponseDto, ProductCategoryResponseDto, ProductDetailResponseDto, ProductDetailQueryDto, ProductDetailMediaResponseDto
-        ├── dto/request/      # ProductSortType
+        ├── controller/       # ProductMainController, ProductListController, ProductSearchController, ProductDetailController, ProductUserPageController, ProductCreateController, ProductUpdateController, ProductDeleteController
+        ├── service/          # ProductMainService, ProductListService, ProductSearchService, ProductDetailService, ProductUserPageService, ProductFilterResolver, ProductCreateService, ProductUpdateService, ProductDeleteService
+        ├── repository/       # ProductMainRepository, ProductListRepository, ProductCategoryRepository, ProductSearchRepository, ProductDetailRepository, ProductUserPageRepository, ProductCreateRepository, ProductUpdateRepository, ProductDeleteRepository
+        ├── validation/       # ProductMainValidator, ProductListValidator, ProductSearchValidator, ProductDetailValidator, ProductUserPageValidator, ProductManageValidator, ProductCreateValidator, ProductUpdateValidator, ProductDeleteValidator
+        ├── dto/response/     # ProductCardResponseDto, ProductCardPageResponseDto, ProductUserPageResponseDto, ProductCategoryResponseDto, ProductDetailResponseDto, ProductDetailQueryDto, ProductDetailMediaResponseDto, ProductManageCreateResponseDto, ProductManageUpdateResponseDto, ProductManageDeleteResponseDto
+        ├── dto/request/      # ProductSortType, ProductManageCreateRequestDto, ProductManageUpdateRequestDto
         └── entity/           # Product, ProductList, ProductCategory, ProductCount, ProductMedia, ProductWish, ProductSoldPrice, ProductAiRecognition
             └── custom/       # Status (ON_SALE, RESERVED, SOLD)
 ```

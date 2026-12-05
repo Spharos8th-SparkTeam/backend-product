@@ -54,4 +54,8 @@ public class ProductList extends BaseEntity {
     public void updateStatus(Status status) {
         this.status = status;
     }
+
+    public void markDeleted(LocalDateTime deletedAt) {
+        this.deletedAt = deletedAt;
+    }
 }

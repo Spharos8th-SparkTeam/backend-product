@@ -51,4 +51,8 @@ public class Product extends BaseEntity {
         this.price = price;
         this.deliveryFeeIncluded = deliveryFeeIncluded;
     }
+
+    public void markDeleted(LocalDateTime deletedAt) {
+        this.deletedAt = deletedAt;
+    }
 }
