@@ -15,6 +15,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
+import java.time.LocalDateTime;
 
 @Entity
 @Getter
@@ -35,6 +36,9 @@ public class ProductList extends BaseEntity {
 
     @Column(name = "product_uuid", nullable = false, length = 36)
     private String productUuid;
+
+    @Column(name = "deleted_at")
+    private LocalDateTime deletedAt;
 
     @Builder.Default
     @Enumerated(EnumType.STRING)
