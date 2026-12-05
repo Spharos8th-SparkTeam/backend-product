@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 
 import java.util.List;
 
-@Tag(name = "Product", description = "상품 API")
+@Tag(name = "Product Main", description = "상품 메인페이지 API")
 @Controller
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/products")

@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-@Tag(name = "Product", description = "상품 API")
+@Tag(name = "Product Manage", description = "상품 관리 API")
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/products")
