@@ -12,11 +12,11 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @Tag(name = "Product", description = "상품 API")
@@ -38,13 +38,13 @@ public class ProductManageController {
     @SecurityRequirement(name = SwaggerConfig.MEMBER_UUID_SCHEME)
     @SecurityRequirement(name = SwaggerConfig.INTERNAL_TOKEN_SCHEME)
     @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public ProductManageCreateResponseDto createProduct(
+    public ResponseEntity<ProductManageCreateResponseDto> createProduct(
             @Parameter(hidden = true)
             @RequestHeader(LoginMember.MEMBER_UUID_HEADER) UUID memberId,
             @RequestBody ProductManageCreateRequestDto request) {
         UUID sellerId = loginMember.requireMatching(memberId);
-        return productManageService.createProduct(sellerId.toString(), request);
+        ProductManageCreateResponseDto response = productManageService.createProduct(sellerId.toString(), request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
 }
