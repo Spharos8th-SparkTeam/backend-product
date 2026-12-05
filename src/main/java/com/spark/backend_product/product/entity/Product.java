@@ -43,4 +43,12 @@ public class Product extends BaseEntity {
 
     @Column(name = "deleted_at")
     private LocalDateTime deletedAt;
+
+    public void updateProductInfo(
+            String title, String description, BigDecimal price, boolean deliveryFeeIncluded) {
+        this.title = title;
+        this.description = description;
+        this.price = price;
+        this.deliveryFeeIncluded = deliveryFeeIncluded;
+    }
 }

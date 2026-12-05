@@ -32,4 +32,9 @@ public class ProductCount extends BaseEntity {
     @Builder.Default
     @Column(name = "view_count", nullable = false)
     private Long viewCount = 0L;
+
+    public void updateCounts(Long wishCount, Long viewCount) {
+        this.wishCount = wishCount;
+        this.viewCount = viewCount;
+    }
 }

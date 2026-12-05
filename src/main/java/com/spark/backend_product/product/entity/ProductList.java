@@ -41,4 +41,13 @@ public class ProductList extends BaseEntity {
     @JdbcTypeCode(SqlTypes.VARCHAR)
     @Column(name = "status", nullable = false, length = 20)
     private Status status = Status.ON_SALE;
+
+    public void updateProductList(String categoryUuid, Status status) {
+        this.categoryUuid = categoryUuid;
+        this.status = status;
+    }
+
+    public void updateStatus(Status status) {
+        this.status = status;
+    }
 }
