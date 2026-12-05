@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-@Tag(name = "Product Update", description = "상품 수정 API")
+@Tag(name = "Product Manage", description = "상품 관리 API")
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/products")
@@ -33,7 +33,8 @@ public class ProductUpdateController {
                     + "product/product_list/product_count/product_media를 단일 트랜잭션으로 수정한다. "
                     + "delivery_fee_included는 요청으로 받지 않으며 기본값 false(0)로 저장한다. "
                     + "이미지는 요청으로 받지 않으며 기존 product_media를 유지한다. "
-                    + "판매완료(SOLD) 상태에서는 판매 상태만 변경할 수 있다. "
+                    + "판매완료(SOLD) 상태를 유지하면 다른 필드는 수정할 수 없고, "
+                    + "판매중(ON_SALE)으로 변경하면 다른 필드도 함께 수정할 수 있다. "
                     + "해당 상품의 판매자만 수정 가능하며, X-Member-UUID는 X-Internal-Token과 일치해야 한다. "
                     + "Swagger UI에서는 우측 상단 Authorize에 두 헤더를 설정한 뒤 호출한다.")
     @SecurityRequirement(name = SwaggerConfig.MEMBER_UUID_SCHEME)

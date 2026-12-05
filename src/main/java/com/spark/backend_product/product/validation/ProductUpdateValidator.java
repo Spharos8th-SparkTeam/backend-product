@@ -77,11 +77,16 @@ public class ProductUpdateValidator {
     public void validateSoldProductOnlyStatusChange(
             Product product,
             ProductList productList,
+            Status requestStatus,
             String title,
             String description,
             BigDecimal price,
             String categoryUuid) {
         if (productList.getStatus() != Status.SOLD) {
+            return;
+        }
+
+        if (requestStatus == Status.ON_SALE) {
             return;
         }
 

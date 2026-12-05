@@ -57,9 +57,9 @@ public class ProductUpdateService {
 
         Status currentStatus = productList.getStatus();
         productUpdateValidator.validateSoldProductOnlyStatusChange(
-                product, productList, title, description, price, category.getCategoryUuid());
+                product, productList, status, title, description, price, category.getCategoryUuid());
 
-        if (currentStatus == Status.SOLD) {
+        if (currentStatus == Status.SOLD && status != Status.ON_SALE) {
             productList.updateStatus(status);
             product.updateProductInfo(
                     product.getTitle(), product.getDescription(), product.getPrice(), false);
