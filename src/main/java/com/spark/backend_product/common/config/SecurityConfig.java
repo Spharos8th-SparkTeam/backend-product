@@ -33,10 +33,9 @@ public class SecurityConfig {
             "/api/v1/products/*/sold",
     };
 
-    // [현재 임시 처리 방식] 인증 미적용으로 상품 등록 POST 경로를 공개한다
-    // [향후 변경 계획] Spring Security 인증 적용 후 해당 POST permitAll 설정을 제거한다
+    // 게이트웨이 인증 후 LoginMember가 X-Internal-Token을 검증하므로 Spring Security에서는 통과시킨다
     private static final String[] PUBLIC_POST_PATHS = {
-            "/api/v1/products/*",
+            "/api/v1/products",
     };
 
     private final CustomAuthenticationEntryPoint customAuthenticationEntryPoint;

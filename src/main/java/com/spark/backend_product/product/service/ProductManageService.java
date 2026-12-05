@@ -32,10 +32,7 @@ public class ProductManageService {
 
     @Transactional
     public ProductManageCreateResponseDto createProduct(
-            String userUuid, ProductManageCreateRequestDto request) {
-        // [현재 임시 처리 방식] 인증 미적용으로 경로 변수 userUuid를 판매자 식별자로 사용한다
-        // [향후 변경 계획] SecurityContext 인증 정보로 판매자를 식별하도록 변경한다
-        String sellerUuid = productManageValidator.validateUserUuid(userUuid);
+            String sellerUuid, ProductManageCreateRequestDto request) {
         productManageValidator.validateRequest(request);
 
         String title = productManageValidator.validateTitle(request.getTitle());

@@ -25,6 +25,7 @@ public enum ErrorCode {
     INVALID_PRODUCT_DESCRIPTION(400, 4016, "상품 설명은 최소 10자 이상 입력해야 합니다"),
     INVALID_PRODUCT_PRICE(400, 4017, "가격은 0달러 이상 100만 달러 이하여야 합니다"),
     INVALID_CATEGORY_UUID(400, 4018, "유효하지 않은 카테고리 UUID입니다"),
+    MISSING_MEMBER_UUID(400, 4019, "회원 식별자가 누락되었습니다"),
 
     //HTTP 401 Unauthorized (code:4100~4199)
     INVALID_JWT(401, 4100, "유효하지 않은 JWT 토큰입니다."),

@@ -19,19 +19,6 @@ public class ProductManageValidator {
     private static final BigDecimal MIN_PRICE = BigDecimal.ZERO;
     private static final BigDecimal MAX_PRICE = new BigDecimal("1000000");
 
-    public String validateUserUuid(String userUuid) {
-        if (userUuid == null || userUuid.isBlank()) {
-            throw new BusinessException(ErrorCode.INVALID_USER_UUID);
-        }
-
-        String trimmedUserUuid = userUuid.trim();
-        if (trimmedUserUuid.length() != UUID_LENGTH) {
-            throw new BusinessException(ErrorCode.INVALID_USER_UUID);
-        }
-
-        return trimmedUserUuid;
-    }
-
     public void validateRequest(ProductManageCreateRequestDto request) {
         if (request == null) {
             throw new BusinessException(ErrorCode.INVALID_PRODUCT_TITLE);

@@ -32,8 +32,10 @@ ReSpark(글로벌 완구 중고거래 플랫폼)의 **상품 서비스**입니�
 | 판매 상품 상세 조회 | GET | `/api/v1/products/{productUuid}` | `productUuid`에 해당하는 상품의 상세 정보를 조회한다. 응답은 상품 UUID, 사진/동영상 목록(`medias`, `sortOrder` 오름차순), 상품명, 가격(달러), 상세 설명, 조회수, 찜 수, 판매 상태, 1차 카테고리(물품 종류), 2차 카테고리(국가, 없으면 `null`), 등록 날짜, 판매자 UUID이다. 판매자 UUID 외의 판매자 정보(닉네임, 별점 등)는 포함하지 않는다. `productUuid`가 없거나 36자가 아니면 400(4014), 존재하지 않거나 삭제된 상품은 404(4401)이다 |
 | 유저 판매중 상품 조회 | GET | `/api/v1/products/{userUuid}/sell?cursor={cursor}` | 커서 기반 무한 스크롤, 한 번에 25개(5x5). `userUuid`가 판매하는 상품 중 판매중(`ON_SALE`)인 상품만 최신 등록순으로 조회한다. 첫 요청은 `cursor` 없이 호출하고, 이후에는 응답의 `nextCursor`를 `cursor`로 전달한다. 응답은 `content`(상품 카드 목록), `size`, `hasNext`, `nextCursor`이며 `hasNext`가 `false`이면 `nextCursor`는 `null`이다. `userUuid`가 36자가 아니면 400(4012), `cursor`가 36자가 아니거나 존재하지 않는 상품 UUID이면 400(4013)이다 |
 | 유저 판매완료 상품 조회 | GET | `/api/v1/products/{userUuid}/sold?cursor={cursor}` | 커서 기반 무한 스크롤, 한 번에 25개(5x5). `userUuid`가 판매하는 상품 중 판매완료(`SOLD`)인 상품만 최신 등록순으로 조회한다. 요청·응답·검증 규칙은 유저 판매중 상품 조회와 동일하다 |
+| 상품 등록 | POST | `/api/v1/products` | 요청 헤더 `X-Member-UUID`의 회원 UUID가 게이트웨이가 서명한 `X-Internal-Token`의 로그인 UUID와 일치할 때만 등록한다. 상품명, 설명, 가격, 2차 카테고리(국가), 판매 상태를 받아 `product`/`product_list`/`product_count`/`product_media`를 단일 트랜잭션으로 생성한다. 이미지는 요청으로 받지 않으며 `thumbnailed=1` 더미 미디어 1건을 자동 생성한다 |
 
-- 위 API는 로그인 없이 호출할 수 있다. (`SecurityConfig`의 공개 GET 경로: `/api/v1/products`, `/api/v1/products/categories`, `/api/v1/products/categories/*`, `/api/v1/products/main/**`, `/api/v1/products/*`, `/api/v1/products/*/sell`, `/api/v1/products/*/sold`)
+- 조회 API는 로그인 없이 호출할 수 있다. (`SecurityConfig`의 공개 GET 경로: `/api/v1/products`, `/api/v1/products/categories`, `/api/v1/products/categories/*`, `/api/v1/products/main/**`, `/api/v1/products/*`, `/api/v1/products/*/sell`, `/api/v1/products/*/sold`)
+- 상품 등록은 게이트웨이 인증 후 `LoginMember`가 `X-Internal-Token`과 `X-Member-UUID` 일치를 검증한다.
 - 메인페이지 목록은 후보가 25개 또는 5개 미만이어도 에러 없이 있는 만큼만 반환한다.
 - 유저 판매중/판매완료 조회는 같은 `ProductUserPage*` 구조와 `ProductCardResponseDto`를 재사용하며, 판매 상태(`ON_SALE` / `SOLD`)만 다르다.
 - 나머지 기능은 순차적으로 구현한다.
@@ -252,6 +254,7 @@ springdoc-openapi를 사용하며, 설정은 `SwaggerConfig`에 있다. `Securit
 
 - 로컬 포트는 `application.yaml`의 `server.port`(`8080`) 기준이다.
 - 배포(AWS EC2)에서는 컨테이너를 Docker 네트워크 `spharos` 안에서만 실행하고 포트를 외부에 직접 열지 않는다. 배포 환경의 Swagger 외부 접속 주소는 아직 정해지지 않았다.
+- 상품 등록 등 인증이 필요한 API는 Swagger UI 우측 상단 **Authorize**에서 `X-Member-UUID`와 `X-Internal-Token`을 설정한 뒤 호출한다. `X-Member-UUID`는 토큰 `sub`와 같아야 한다.
 
 ## 협업 및 Git 브랜치 전략
 
