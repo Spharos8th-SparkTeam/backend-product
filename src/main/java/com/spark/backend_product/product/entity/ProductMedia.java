@@ -44,4 +44,21 @@ public class ProductMedia extends BaseEntity {
 
     @Column(name = "deleted_at")
     private LocalDateTime deletedAt;
+
+    public void updateMedia(
+            boolean thumbnailed,
+            Integer sortOrder,
+            String fileType,
+            String fileName,
+            Long fileSize) {
+        this.thumbnailed = thumbnailed;
+        this.sortOrder = sortOrder;
+        this.fileType = fileType;
+        this.fileName = fileName;
+        this.fileSize = fileSize;
+    }
+
+    public void markDeleted(LocalDateTime deletedAt) {
+        this.deletedAt = deletedAt;
+    }
 }

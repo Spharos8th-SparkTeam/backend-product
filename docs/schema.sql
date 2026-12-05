@@ -13,7 +13,8 @@ CREATE TABLE `product_list` (
 	`seller_uuid`	CHAR(36)	NOT NULL	COMMENT 'one or many',
 	`category_uuid`	CHAR(36)	NOT NULL	COMMENT 'one or many',
 	`product_uuid`	CHAR(36)	NOT NULL	COMMENT 'one',
-	`status`	VARCHAR(20)	NOT NULL
+	`status`	VARCHAR(20)	NOT NULL,
+	`deleted_at`	DATETIME(6)	NULL
 );
 
 CREATE TABLE `product_count` (

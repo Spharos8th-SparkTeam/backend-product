@@ -13,6 +13,7 @@
 | 유저 판매 완료 상품 조회 (내 상점 판매 완료 상품 조회) | GET | /api/v1 | /products/{userUuid}/sold |
 | 상품 등록 | POST | /api/v1 | /products |
 | 상품 수정 | PUT | /api/v1 | /products/{productUuid} |
+| 상품 삭제 | DELETE | /api/v1 | /products/{productUuid} |
 | 상품 상태 변경 | PATCH | /api/v1 | /products/{productUuid}/status |
 | 시세 조회 | POST | /api/v1 | /products/price |
 | 상품 찜 등록 | POST | /api/v1 | /products/{productUuid}/wishes |
