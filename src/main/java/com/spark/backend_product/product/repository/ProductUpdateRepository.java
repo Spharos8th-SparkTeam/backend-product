@@ -12,29 +12,9 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 @RequiredArgsConstructor
-public class ProductManageRepository {
+public class ProductUpdateRepository {
 
     private final EntityManager entityManager;
-
-    public Product saveProduct(Product product) {
-        entityManager.persist(product);
-        return product;
-    }
-
-    public ProductList saveProductList(ProductList productList) {
-        entityManager.persist(productList);
-        return productList;
-    }
-
-    public ProductCount saveProductCount(ProductCount productCount) {
-        entityManager.persist(productCount);
-        return productCount;
-    }
-
-    public ProductMedia saveProductMedia(ProductMedia productMedia) {
-        entityManager.persist(productMedia);
-        return productMedia;
-    }
 
     public Optional<Product> findProductByUuid(String productUuid) {
         List<Product> products = entityManager.createQuery(
@@ -88,6 +68,11 @@ public class ProductManageRepository {
                         ProductMedia.class)
                 .setParameter("productUuid", productUuid)
                 .getResultList();
+    }
+
+    public ProductMedia saveProductMedia(ProductMedia productMedia) {
+        entityManager.persist(productMedia);
+        return productMedia;
     }
 
 }
