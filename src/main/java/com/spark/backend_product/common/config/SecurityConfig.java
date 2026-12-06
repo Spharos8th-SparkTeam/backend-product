@@ -36,6 +36,7 @@ public class SecurityConfig {
     // 게이트웨이 인증 후 LoginMember가 X-Internal-Token을 검증하므로 Spring Security에서는 통과시킨다
     private static final String[] PUBLIC_POST_PATHS = {
             "/api/v1/products",
+            "/api/v1/products/*/wishes",
     };
 
     private static final String[] PUBLIC_PUT_PATHS = {
