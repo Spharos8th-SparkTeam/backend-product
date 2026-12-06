@@ -68,7 +68,7 @@ ReSpark(글로벌 완구 중고거래 플랫폼)의 **상품 서비스**입니�
 
 ### 인증 없이 호출 가능한 API
 
-조회 API는 로그인 없이 호출할 수 있다.
+아래 조회 API는 로그인 없이 호출할 수 있다. `GET /api/v1/products/wishes`는 조회 API이지만 회원 인증이 필요하므로 위 [인증이 필요한 API](#인증이-필요한-api)를 따른다.
 
 | 메소드 | 경로 예시 |
 | :--- | :--- |
@@ -154,14 +154,16 @@ backend-product
     │   ├── entity/           # BaseEntity (createdAt, updatedAt)
     │   └── error/            # 공통 예외 처리
     └── product/
-        ├── controller/       # ProductMain/List/Search/Detail/UserPage, ProductCreate/Update/Delete/Wish/WishList
-        ├── service/          # 조회·등록·수정·삭제·찜·찜목록 서비스, ProductFilterResolver
-        ├── repository/       # 조회·등록·수정·삭제·찜·찜목록 Repository, ProductCategoryRepository
-        ├── validation/       # 조회·등록·수정·삭제·찜·찜목록 Validator, ProductManageValidator
+        ├── controller/       # ProductMain/List/Search/Detail/UserPage/Create/Update/Delete/Wish/WishList
+        ├── service/          # 위 컨트롤러 대응 서비스 + ProductFilterResolver
+        ├── repository/       # 위 기능별 Repository + ProductCategoryRepository
+        ├── validation/       # 위 기능별 Validator + ProductManageValidator
         ├── constant/         # ProductDummyMedia (이미지 미수신 시 더미 미디어)
-        ├── dto/response/     # 카드·상세·유저페이지·등록/수정/삭제·찜·찜목록 응답 DTO
-        ├── dto/request/      # ProductSortType, ProductManageCreate/UpdateRequestDto
-        └── entity/           # Product, ProductList, ProductCategory, ProductCount, ProductMedia, ProductWish 등
+        ├── dto/
+        │   ├── request/      # ProductSortType, ProductManageCreate/UpdateRequestDto
+        │   └── response/     # ProductCard/Page, Detail, UserPage, Manage*, Wish, WishList 등
+        └── entity/           # Product, ProductList, ProductCategory, ProductCount, ProductMedia,
+                              # ProductWish, ProductAiRecognition, ProductSoldPrice
             └── custom/       # Status (ON_SALE, RESERVED, SOLD)
 ```
 
@@ -257,6 +259,9 @@ gradlew.bat bootRun
     MySQL Workbench에서는 `docs/dummy-data.sql`을 열어 전체 실행한다. 스크립트 상단에 `USE product;`가 있으므로 스키마를 따로 선택하지 않아도 된다.
 
 4. 서버를 실행하고 `GET /api/v1/products/main/new`, `GET /api/v1/products/main/popular`, `GET /api/v1/products/{productUuid}`로 확인한다. 상세 조회 예시는 `GET /api/v1/products/dddddddd-0000-4000-a000-000000000001`이다.
+5. 찜 관련 API는 Authorize에 회원 헤더를 설정한 뒤 확인한다.
+   - 찜 토글: `POST /api/v1/products/dddddddd-0000-4000-a000-000000000001/wishes`
+   - 찜 목록: `GET /api/v1/products/wishes` (더미 기준 회원1 `a304f8d0-eb2a-11f1-984c-b687d306fb7b`에 찜 데이터가 있다)
 
 ### 유저 판매중/판매완료 상품 확인용 추가 더미 데이터
 
@@ -293,7 +298,7 @@ springdoc-openapi를 사용하며, 설정은 `SwaggerConfig`에 있다. `Securit
 
 - 로컬 포트는 `application.yaml`의 `server.port`(`8080`) 기준이다.
 - 배포(AWS EC2)에서는 컨테이너를 Docker 네트워크 `spharos` 안에서만 실행하고 포트를 외부에 직접 열지 않는다. 배포 환경의 Swagger 외부 접속 주소는 아직 정해지지 않았다.
-- 상품 등록/수정/삭제 등 인증이 필요한 API는 Swagger UI 우측 상단 **Authorize**에서 `X-Member-UUID`와 `X-Internal-Token`을 설정한 뒤 호출한다.
+- 상품 등록/수정/삭제, 찜 등록·취소, 찜 목록 조회 등 인증이 필요한 API는 Swagger UI 우측 상단 **Authorize**에서 `X-Member-UUID`와 `X-Internal-Token`을 설정한 뒤 호출한다.
 - `X-Member-UUID`는 `X-Internal-Token`의 `sub`와 같아야 한다. 자세한 규칙은 위 [인증](#인증) 섹션을 참고한다.
 
 ## 협업 및 Git 브랜치 전략
