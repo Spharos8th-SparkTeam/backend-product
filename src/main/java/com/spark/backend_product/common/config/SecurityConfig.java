@@ -33,6 +33,19 @@ public class SecurityConfig {
             "/api/v1/products/*/sold",
     };
 
+    // 게이트웨이 인증 후 LoginMember가 X-Internal-Token을 검증하므로 Spring Security에서는 통과시킨다
+    private static final String[] PUBLIC_POST_PATHS = {
+            "/api/v1/products",
+    };
+
+    private static final String[] PUBLIC_PUT_PATHS = {
+            "/api/v1/products/*",
+    };
+
+    private static final String[] PUBLIC_DELETE_PATHS = {
+            "/api/v1/products/*",
+    };
+
     private final CustomAuthenticationEntryPoint customAuthenticationEntryPoint;
     private final CustomAccessDeniedHandler customAccessDeniedHandler;
 
@@ -47,6 +60,9 @@ public class SecurityConfig {
                 .authorizeHttpRequests((auth) -> auth
                         .requestMatchers(SWAGGER_PATHS).permitAll()
                         .requestMatchers(HttpMethod.GET, PUBLIC_GET_PATHS).permitAll()
+                        .requestMatchers(HttpMethod.POST, PUBLIC_POST_PATHS).permitAll()
+                        .requestMatchers(HttpMethod.PUT, PUBLIC_PUT_PATHS).permitAll()
+                        .requestMatchers(HttpMethod.DELETE, PUBLIC_DELETE_PATHS).permitAll()
                         .anyRequest().authenticated())
                 .exceptionHandling((exception) -> exception
                         .authenticationEntryPoint(customAuthenticationEntryPoint)

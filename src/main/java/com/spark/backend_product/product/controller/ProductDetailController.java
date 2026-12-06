@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 
-@Tag(name = "Product", description = "상품 API")
+@Tag(name = "Product Detail", description = "상품 상세 API")
 @Controller
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/products")
