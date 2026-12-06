@@ -14,8 +14,6 @@
 | 상품 등록 | POST | /api/v1 | /products |
 | 상품 수정 | PUT | /api/v1 | /products/{productUuid} |
 | 상품 삭제 | DELETE | /api/v1 | /products/{productUuid} |
-| 상품 상태 변경 | PATCH | /api/v1 | /products/{productUuid}/status |
-| 시세 조회 | POST | /api/v1 | /products/price |
-| 상품 찜 등록 | POST | /api/v1 | /products/{productUuid}/wishes |
-| 상품 찜 취소 | DELETE | /api/v1 | /products/{productUuid}/wishes |
+| 상품 찜 등록 및 취소 | POST | /api/v1 | /products/{productUuid}/wishes |
 | 찜한 상품 목록 조회 | GET | /api/v1 | /products/wishes |
+| 시세 조회 | POST | /api/v1 | /products/price |
