@@ -6,6 +6,7 @@ import com.spark.backend_product.product.entity.Product;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -40,5 +41,13 @@ public interface ProductDetailRepository extends JpaRepository<Product, Long> {
             """)
     List<ProductDetailMediaResponseDto> findMediasByProductUuid(
             @Param("productUuid") String productUuid);
+
+    @Modifying(clearAutomatically = true)
+    @Query("""
+            update ProductCount pc
+            set pc.viewCount = pc.viewCount + 1
+            where pc.productUuid = :productUuid
+            """)
+    int increaseViewCountByProductUuid(@Param("productUuid") String productUuid);
 
 }
