@@ -23,11 +23,13 @@ public class SecurityConfig {
             "/v3/api-docs/**",
     };
 
+    // GET /wishes는 LoginMember가 X-Internal-Token을 검증하므로 Spring Security에서는 통과시킨다
     private static final String[] PUBLIC_GET_PATHS = {
             "/api/v1/products",
             "/api/v1/products/categories",
             "/api/v1/products/categories/*",
             "/api/v1/products/main/**",
+            "/api/v1/products/wishes",
             "/api/v1/products/*",
             "/api/v1/products/*/sell",
             "/api/v1/products/*/sold",

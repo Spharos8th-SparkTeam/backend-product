@@ -36,10 +36,12 @@ ReSpark(글로벌 완구 중고거래 플랫폼)의 **상품 서비스**입니�
 | 상품 수정 | PUT | `/api/v1/products/{productUuid}` | 해당 상품의 판매자만 수정한다. 요청 헤더 `X-Member-UUID`가 `X-Internal-Token` 로그인 UUID와 일치해야 한다. 상품명, 설명, 가격, 2차 카테고리(국가), 판매 상태를 받아 `product`/`product_list`/`product_count`/`product_media`를 단일 트랜잭션으로 수정한다. `delivery_fee_included`는 요청으로 받지 않으며 `false(0)`로 저장한다. 이미지는 요청으로 받지 않으며 기존 `product_media`를 유지한다. 판매완료(`SOLD`) 상태를 유지한 채 다른 필드를 바꾸면 400(4020)이고, 판매중(`ON_SALE`)으로 바꾸면 다른 필드도 함께 수정할 수 있다. `productUuid`가 없거나 36자가 아니면 400(4014), 없거나 삭제된 상품은 404(4401), 판매자가 아니면 403(4300)이다 |
 | 상품 삭제 | DELETE | `/api/v1/products/{productUuid}` | 해당 상품의 판매자만 삭제한다. 요청 헤더 `X-Member-UUID`가 `X-Internal-Token` 로그인 UUID와 일치해야 한다. `product`/`product_list`/`product_count`/`product_media`/`product_wish`를 단일 트랜잭션으로 변경한다. `product`/`product_list`/`product_media`는 soft delete로 DB에 유지하고, `product_count`와 `product_wish`는 hard delete한다. 이미지는 S3 연동 없이 `product_media.deleted_at`만 설정한다. `productUuid`가 없거나 36자가 아니면 400(4014), 없거나 삭제된 상품은 404(4401), 판매자가 아니면 403(4300)이다 |
 | 상품 찜 등록 및 취소 | POST | `/api/v1/products/{productUuid}/wishes` | 요청 헤더 `X-Member-UUID`가 `X-Internal-Token` 로그인 UUID와 일치해야 한다. 동일 회원이 해당 상품을 찜하지 않았으면 `product_wish`를 추가하고 `product_count.wish_count`를 1 증가시킨다. 이미 찜한 상태면 `product_wish`를 삭제하고 `wish_count`를 1 감소시킨다. `product_wish`와 `product_count`는 단일 트랜잭션으로 처리한다. 응답은 `productUuid`, `wished`(등록 후 `true`/취소 후 `false`), `wishCount`(변경 후 찜 수)이다. `productUuid`가 없거나 36자가 아니면 400(4014), 없거나 삭제된 상품은 404(4401)이다 |
+| 찜한 상품 목록 조회 | GET | `/api/v1/products/wishes?cursor={cursor}` | 요청 헤더 `X-Member-UUID`가 `X-Internal-Token` 로그인 UUID와 일치해야 한다. 해당 회원이 찜한 상품을 최신 찜순으로 커서 기반 무한 스크롤 조회한다. 한 번에 25개(5x5). 첫 요청은 `cursor` 없이 호출하고, 이후에는 응답의 `nextCursor`를 `cursor`로 전달한다. 응답은 `content`(`ProductCardResponseDto` 목록), `size`, `hasNext`, `nextCursor`이며 `hasNext`가 `false`이면 `nextCursor`는 `null`이다. `cursor`가 36자가 아니거나 해당 회원의 찜에 없는 상품 UUID이면 400(4013)이다 |
 
 - 메인페이지 목록은 후보가 25개 또는 5개 미만이어도 에러 없이 있는 만큼만 반환한다.
 - 유저 판매중/판매완료 조회는 같은 `ProductUserPage*` 구조와 `ProductCardResponseDto`를 재사용하며, 판매 상태(`ON_SALE` / `SOLD`)만 다르다.
-- 찜한 상품 목록 조회, 시세 조회는 아직 미구현이다.
+- 찜한 상품 목록 조회는 `ProductWishList*` 구조와 `ProductCardResponseDto`를 사용한다.
+- 시세 조회는 아직 미구현이다.
 
 ## 인증
 
@@ -58,9 +60,10 @@ ReSpark(글로벌 완구 중고거래 플랫폼)의 **상품 서비스**입니�
 | PUT | `/api/v1/products/{productUuid}` | 위 일치 + 해당 상품 판매자만 수정 가능 |
 | DELETE | `/api/v1/products/{productUuid}` | 위 일치 + 해당 상품 판매자만 삭제 가능 |
 | POST | `/api/v1/products/{productUuid}/wishes` | `X-Member-UUID` = 토큰 `sub` |
+| GET | `/api/v1/products/wishes` | `X-Member-UUID` = 토큰 `sub` |
 
 - 두 헤더의 회원 UUID가 다르면 403(4300), `X-Member-UUID`가 없으면 400(4019)이다.
-- Spring Security에서는 게이트웨이 통과 후 서비스가 직접 검증하므로 위 POST/PUT/DELETE 경로를 permitAll로 둔다. 실제 권한 검사는 `LoginMember`와 판매자 소유권 검증이 담당한다.
+- Spring Security에서는 게이트웨이 통과 후 서비스가 직접 검증하므로 위 POST/PUT/DELETE 및 찜 목록 GET 경로를 permitAll로 둔다. 실제 권한 검사는 `LoginMember`와 판매자 소유권 검증이 담당한다.
 - 로컬에서 Gateway 없이 호출할 때는 `GATEWAY_INTERNAL_TOKEN_SECRET`과 같은 시크릿으로 발급한 `X-Internal-Token`을 넣는다. Secret 값은 README에 적지 않는다.
 
 ### 인증 없이 호출 가능한 API
@@ -151,12 +154,12 @@ backend-product
     │   ├── entity/           # BaseEntity (createdAt, updatedAt)
     │   └── error/            # 공통 예외 처리
     └── product/
-        ├── controller/       # ProductMain/List/Search/Detail/UserPage, ProductCreate/Update/Delete/Wish
-        ├── service/          # 조회·등록·수정·삭제·찜 서비스, ProductFilterResolver
-        ├── repository/       # 조회·등록·수정·삭제·찜 Repository, ProductCategoryRepository
-        ├── validation/       # 조회·등록·수정·삭제·찜 Validator, ProductManageValidator
+        ├── controller/       # ProductMain/List/Search/Detail/UserPage, ProductCreate/Update/Delete/Wish/WishList
+        ├── service/          # 조회·등록·수정·삭제·찜·찜목록 서비스, ProductFilterResolver
+        ├── repository/       # 조회·등록·수정·삭제·찜·찜목록 Repository, ProductCategoryRepository
+        ├── validation/       # 조회·등록·수정·삭제·찜·찜목록 Validator, ProductManageValidator
         ├── constant/         # ProductDummyMedia (이미지 미수신 시 더미 미디어)
-        ├── dto/response/     # 카드·상세·유저페이지·등록/수정/삭제·찜 응답 DTO
+        ├── dto/response/     # 카드·상세·유저페이지·등록/수정/삭제·찜·찜목록 응답 DTO
         ├── dto/request/      # ProductSortType, ProductManageCreate/UpdateRequestDto
         └── entity/           # Product, ProductList, ProductCategory, ProductCount, ProductMedia, ProductWish 등
             └── custom/       # Status (ON_SALE, RESERVED, SOLD)
