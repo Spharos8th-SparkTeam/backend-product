@@ -29,16 +29,19 @@ ReSpark(글로벌 완구 중고거래 플랫폼)의 **상품 서비스**입니�
 | 전체 상품 목록 조회 | GET | `/api/v1/products/categories/all?page=1&sort=latest&country=일본&status=on_sale&minPrice=10&maxPrice=100` | 페이지당 25개, `page`는 1부터 시작. `sort`는 `latest`(최신순, 기본값) / `popular`(찜 수 → 조회수) / `price_asc`(낮은 가격순) / `price_desc`(높은 가격순). `country`는 선택이며 일본, 중국, 대만, 미국, 덴마크, 체코, 독일 중 하나를 주면 해당 국가 상품만 조회한다(생략 시 전체 국가). `status`는 선택이며 `all`(전체, 기본값) / `on_sale`(판매중) / `reserved`(예약중) / `sold`(판매완료) 중 하나를 주면 해당 판매 상태의 상품만 조회한다. 그 외 값은 400(4008)이다. `minPrice`(최저가)와 `maxPrice`(최고가)는 선택이며 달러 단위 0 이상의 숫자다. 입력하면 최저가 이상 최고가 이하의 상품만 조회하고, 하나만 줘도 된다. 음수는 400(4009), 최저가가 최고가보다 크면 400(4010)이다 |
 | 카테고리 상품 목록 조회 | GET | `/api/v1/products/categories/{categoryUuid}?page=1&sort=latest&country=일본&status=on_sale&minPrice=10&maxPrice=100` | 전체 상품 목록 조회와 정렬, 페이징, 필터, 응답 형식이 같고 `categoryUuid`에 해당하는 1차 카테고리(물품 종류)의 상품만 조회한다. 존재하지 않거나 1차 카테고리가 아닌 UUID는 404(4400)이다 |
 | 검색한 상품 목록 조회 | GET | `/api/v1/products?keyword=도자기 접시&page=1&sort=latest&categoryUuid={categoryUuid}&country=일본&status=on_sale&minPrice=10&maxPrice=100` | 상품명 기준 검색, 페이지당 25개이며 `page`는 1부터 시작. `keyword`는 필수이며 공백을 제외하고 1자 이상 50자 이하여야 한다. 검색어를 공백 기준으로 나눠 모든 키워드가 상품명에 포함된 상품만 조회한다(AND 조건, 대소문자 구분 없음). 연속 공백은 빈 키워드로 취급하지 않는다. 위반 시 400(4011)이다. 정렬(`sort`), 국가(`country`), 판매 상태(`status`), 가격대(`minPrice`, `maxPrice`)는 전체 상품 목록 조회와 같은 규칙이다. `categoryUuid`는 선택이며 1차 카테고리(물품 종류) UUID를 주면 해당 카테고리의 상품만 조회한다(생략 시 전체 카테고리). 존재하지 않거나 1차 카테고리가 아닌 UUID는 404(4400)이다 |
-| 판매 상품 상세 조회 | GET | `/api/v1/products/{productUuid}` | `productUuid`에 해당하는 상품의 상세 정보를 조회한다. 응답은 상품 UUID, 사진/동영상 목록(`medias`, `sortOrder` 오름차순), 상품명, 가격(달러), 상세 설명, 조회수, 찜 수, 판매 상태, 1차 카테고리(물품 종류), 2차 카테고리(국가, 없으면 `null`), 등록 날짜, 판매자 UUID이다. 판매자 UUID 외의 판매자 정보(닉네임, 별점 등)는 포함하지 않는다. `productUuid`가 없거나 36자가 아니면 400(4014), 존재하지 않거나 삭제된 상품은 404(4401)이다 |
+| 판매 상품 상세 조회 | GET | `/api/v1/products/{productUuid}` | `productUuid`에 해당하는 상품의 상세 정보를 조회한다. 응답은 상품 UUID, 사진/동영상 목록(`medias`, `sortOrder` 오름차순), 상품명, 가격(달러), 상세 설명, 조회수, 찜 수, 판매 상태, 1차 카테고리(물품 종류), 2차 카테고리(국가, 없으면 `null`), 등록 날짜, 판매자 UUID이다. 조회 성공 시 `product_count.view_count`를 1 증가시키며, 응답 조회수는 증가된 값을 반환한다. 판매자 UUID 외의 판매자 정보(닉네임, 별점 등)는 포함하지 않는다. `productUuid`가 없거나 36자가 아니면 400(4014), 존재하지 않거나 삭제된 상품은 404(4401)이며 조회수를 증가시키지 않는다 |
 | 유저 판매중 상품 조회 | GET | `/api/v1/products/{userUuid}/sell?cursor={cursor}` | 커서 기반 무한 스크롤, 한 번에 25개(5x5). `userUuid`가 판매하는 상품 중 판매중(`ON_SALE`)인 상품만 최신 등록순으로 조회한다. 첫 요청은 `cursor` 없이 호출하고, 이후에는 응답의 `nextCursor`를 `cursor`로 전달한다. 응답은 `content`(상품 카드 목록), `size`, `hasNext`, `nextCursor`이며 `hasNext`가 `false`이면 `nextCursor`는 `null`이다. `userUuid`가 36자가 아니면 400(4012), `cursor`가 36자가 아니거나 존재하지 않는 상품 UUID이면 400(4013)이다 |
 | 유저 판매완료 상품 조회 | GET | `/api/v1/products/{userUuid}/sold?cursor={cursor}` | 커서 기반 무한 스크롤, 한 번에 25개(5x5). `userUuid`가 판매하는 상품 중 판매완료(`SOLD`)인 상품만 최신 등록순으로 조회한다. 요청·응답·검증 규칙은 유저 판매중 상품 조회와 동일하다 |
 | 상품 등록 | POST | `/api/v1/products` | 요청 헤더 `X-Member-UUID`의 회원 UUID가 게이트웨이가 서명한 `X-Internal-Token`의 로그인 UUID와 일치할 때만 등록한다. 상품명, 설명, 가격, 2차 카테고리(국가), 판매 상태를 받아 `product`/`product_list`/`product_count`/`product_media`를 단일 트랜잭션으로 생성한다. 이미지는 요청으로 받지 않으며 `thumbnailed=1` 더미 미디어 1건을 자동 생성한다 |
 | 상품 수정 | PUT | `/api/v1/products/{productUuid}` | 해당 상품의 판매자만 수정한다. 요청 헤더 `X-Member-UUID`가 `X-Internal-Token` 로그인 UUID와 일치해야 한다. 상품명, 설명, 가격, 2차 카테고리(국가), 판매 상태를 받아 `product`/`product_list`/`product_count`/`product_media`를 단일 트랜잭션으로 수정한다. `delivery_fee_included`는 요청으로 받지 않으며 `false(0)`로 저장한다. 이미지는 요청으로 받지 않으며 기존 `product_media`를 유지한다. 판매완료(`SOLD`) 상태를 유지한 채 다른 필드를 바꾸면 400(4020)이고, 판매중(`ON_SALE`)으로 바꾸면 다른 필드도 함께 수정할 수 있다. `productUuid`가 없거나 36자가 아니면 400(4014), 없거나 삭제된 상품은 404(4401), 판매자가 아니면 403(4300)이다 |
 | 상품 삭제 | DELETE | `/api/v1/products/{productUuid}` | 해당 상품의 판매자만 삭제한다. 요청 헤더 `X-Member-UUID`가 `X-Internal-Token` 로그인 UUID와 일치해야 한다. `product`/`product_list`/`product_count`/`product_media`/`product_wish`를 단일 트랜잭션으로 변경한다. `product`/`product_list`/`product_media`는 soft delete로 DB에 유지하고, `product_count`와 `product_wish`는 hard delete한다. 이미지는 S3 연동 없이 `product_media.deleted_at`만 설정한다. `productUuid`가 없거나 36자가 아니면 400(4014), 없거나 삭제된 상품은 404(4401), 판매자가 아니면 403(4300)이다 |
+| 상품 찜 등록 및 취소 | POST | `/api/v1/products/{productUuid}/wishes` | 요청 헤더 `X-Member-UUID`가 `X-Internal-Token` 로그인 UUID와 일치해야 한다. 동일 회원이 해당 상품을 찜하지 않았으면 `product_wish`를 추가하고 `product_count.wish_count`를 1 증가시킨다. 이미 찜한 상태면 `product_wish`를 삭제하고 `wish_count`를 1 감소시킨다. `product_wish`와 `product_count`는 단일 트랜잭션으로 처리한다. 응답은 `productUuid`, `wished`(등록 후 `true`/취소 후 `false`), `wishCount`(변경 후 찜 수)이다. `productUuid`가 없거나 36자가 아니면 400(4014), 없거나 삭제된 상품은 404(4401)이다 |
+| 찜한 상품 목록 조회 | GET | `/api/v1/products/wishes?cursor={cursor}` | 요청 헤더 `X-Member-UUID`가 `X-Internal-Token` 로그인 UUID와 일치해야 한다. 해당 회원이 찜한 상품을 최신 찜순으로 커서 기반 무한 스크롤 조회한다. 한 번에 25개(5x5). 첫 요청은 `cursor` 없이 호출하고, 이후에는 응답의 `nextCursor`를 `cursor`로 전달한다. 응답은 `content`(`ProductCardResponseDto` 목록), `size`, `hasNext`, `nextCursor`이며 `hasNext`가 `false`이면 `nextCursor`는 `null`이다. `cursor`가 36자가 아니거나 해당 회원의 찜에 없는 상품 UUID이면 400(4013)이다 |
 
 - 메인페이지 목록은 후보가 25개 또는 5개 미만이어도 에러 없이 있는 만큼만 반환한다.
 - 유저 판매중/판매완료 조회는 같은 `ProductUserPage*` 구조와 `ProductCardResponseDto`를 재사용하며, 판매 상태(`ON_SALE` / `SOLD`)만 다르다.
-- 상품 찜 등록/취소/목록, 시세 조회, 상품 상태 변경은 아직 미구현이다.
+- 찜한 상품 목록 조회는 `ProductWishList*` 구조와 `ProductCardResponseDto`를 사용한다.
+- 시세 조회는 아직 미구현이다.
 
 ## 인증
 
@@ -56,14 +59,16 @@ ReSpark(글로벌 완구 중고거래 플랫폼)의 **상품 서비스**입니�
 | POST | `/api/v1/products` | `X-Member-UUID` = 토큰 `sub` |
 | PUT | `/api/v1/products/{productUuid}` | 위 일치 + 해당 상품 판매자만 수정 가능 |
 | DELETE | `/api/v1/products/{productUuid}` | 위 일치 + 해당 상품 판매자만 삭제 가능 |
+| POST | `/api/v1/products/{productUuid}/wishes` | `X-Member-UUID` = 토큰 `sub` |
+| GET | `/api/v1/products/wishes` | `X-Member-UUID` = 토큰 `sub` |
 
 - 두 헤더의 회원 UUID가 다르면 403(4300), `X-Member-UUID`가 없으면 400(4019)이다.
-- Spring Security에서는 게이트웨이 통과 후 서비스가 직접 검증하므로 위 POST/PUT/DELETE 경로를 permitAll로 둔다. 실제 권한 검사는 `LoginMember`와 판매자 소유권 검증이 담당한다.
+- Spring Security에서는 게이트웨이 통과 후 서비스가 직접 검증하므로 위 POST/PUT/DELETE 및 찜 목록 GET 경로를 permitAll로 둔다. 실제 권한 검사는 `LoginMember`와 판매자 소유권 검증이 담당한다.
 - 로컬에서 Gateway 없이 호출할 때는 `GATEWAY_INTERNAL_TOKEN_SECRET`과 같은 시크릿으로 발급한 `X-Internal-Token`을 넣는다. Secret 값은 README에 적지 않는다.
 
 ### 인증 없이 호출 가능한 API
 
-조회 API는 로그인 없이 호출할 수 있다.
+아래 조회 API는 로그인 없이 호출할 수 있다. `GET /api/v1/products/wishes`는 조회 API이지만 회원 인증이 필요하므로 위 [인증이 필요한 API](#인증이-필요한-api)를 따른다.
 
 | 메소드 | 경로 예시 |
 | :--- | :--- |
@@ -149,14 +154,16 @@ backend-product
     │   ├── entity/           # BaseEntity (createdAt, updatedAt)
     │   └── error/            # 공통 예외 처리
     └── product/
-        ├── controller/       # ProductMain/List/Search/Detail/UserPage, ProductCreate/Update/Delete
-        ├── service/          # 조회·등록·수정·삭제 서비스, ProductFilterResolver
-        ├── repository/       # 조회·등록·수정·삭제 Repository, ProductCategoryRepository
-        ├── validation/       # 조회·등록·수정·삭제 Validator, ProductManageValidator
+        ├── controller/       # ProductMain/List/Search/Detail/UserPage/Create/Update/Delete/Wish/WishList
+        ├── service/          # 위 컨트롤러 대응 서비스 + ProductFilterResolver
+        ├── repository/       # 위 기능별 Repository + ProductCategoryRepository
+        ├── validation/       # 위 기능별 Validator + ProductManageValidator
         ├── constant/         # ProductDummyMedia (이미지 미수신 시 더미 미디어)
-        ├── dto/response/     # 카드·상세·유저페이지·등록/수정/삭제 응답 DTO
-        ├── dto/request/      # ProductSortType, ProductManageCreate/UpdateRequestDto
-        └── entity/           # Product, ProductList, ProductCategory, ProductCount, ProductMedia, ProductWish 등
+        ├── dto/
+        │   ├── request/      # ProductSortType, ProductManageCreate/UpdateRequestDto
+        │   └── response/     # ProductCard/Page, Detail, UserPage, Manage*, Wish, WishList 등
+        └── entity/           # Product, ProductList, ProductCategory, ProductCount, ProductMedia,
+                              # ProductWish, ProductAiRecognition, ProductSoldPrice
             └── custom/       # Status (ON_SALE, RESERVED, SOLD)
 ```
 
@@ -252,6 +259,9 @@ gradlew.bat bootRun
     MySQL Workbench에서는 `docs/dummy-data.sql`을 열어 전체 실행한다. 스크립트 상단에 `USE product;`가 있으므로 스키마를 따로 선택하지 않아도 된다.
 
 4. 서버를 실행하고 `GET /api/v1/products/main/new`, `GET /api/v1/products/main/popular`, `GET /api/v1/products/{productUuid}`로 확인한다. 상세 조회 예시는 `GET /api/v1/products/dddddddd-0000-4000-a000-000000000001`이다.
+5. 찜 관련 API는 Authorize에 회원 헤더를 설정한 뒤 확인한다.
+   - 찜 토글: `POST /api/v1/products/dddddddd-0000-4000-a000-000000000001/wishes`
+   - 찜 목록: `GET /api/v1/products/wishes` (더미 기준 회원1 `a304f8d0-eb2a-11f1-984c-b687d306fb7b`에 찜 데이터가 있다)
 
 ### 유저 판매중/판매완료 상품 확인용 추가 더미 데이터
 
@@ -288,7 +298,7 @@ springdoc-openapi를 사용하며, 설정은 `SwaggerConfig`에 있다. `Securit
 
 - 로컬 포트는 `application.yaml`의 `server.port`(`8080`) 기준이다.
 - 배포(AWS EC2)에서는 컨테이너를 Docker 네트워크 `spharos` 안에서만 실행하고 포트를 외부에 직접 열지 않는다. 배포 환경의 Swagger 외부 접속 주소는 아직 정해지지 않았다.
-- 상품 등록/수정/삭제 등 인증이 필요한 API는 Swagger UI 우측 상단 **Authorize**에서 `X-Member-UUID`와 `X-Internal-Token`을 설정한 뒤 호출한다.
+- 상품 등록/수정/삭제, 찜 등록·취소, 찜 목록 조회 등 인증이 필요한 API는 Swagger UI 우측 상단 **Authorize**에서 `X-Member-UUID`와 `X-Internal-Token`을 설정한 뒤 호출한다.
 - `X-Member-UUID`는 `X-Internal-Token`의 `sub`와 같아야 한다. 자세한 규칙은 위 [인증](#인증) 섹션을 참고한다.
 
 ## 협업 및 Git 브랜치 전략

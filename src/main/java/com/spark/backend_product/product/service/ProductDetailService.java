@@ -11,7 +11,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
-@Transactional(readOnly = true)
 @RequiredArgsConstructor
 public class ProductDetailService {
 
@@ -20,11 +19,14 @@ public class ProductDetailService {
     private final ProductDetailRepository productDetailRepository;
     private final ProductDetailValidator productDetailValidator;
 
+    @Transactional
     public ProductDetailResponseDto getProductDetail(String productUuid) {
         String validProductUuid = productDetailValidator.validateProductUuid(productUuid);
 
         ProductDetailQueryDto queryDto = productDetailValidator.validateProductExists(
                 productDetailRepository.findProductDetailByProductUuid(validProductUuid));
+
+        productDetailRepository.increaseViewCountByProductUuid(validProductUuid);
 
         List<ProductDetailMediaResponseDto> medias = productDetailRepository
                 .findMediasByProductUuid(validProductUuid);
@@ -33,7 +35,8 @@ public class ProductDetailService {
                 queryDto,
                 medias,
                 resolveTopCategoryName(queryDto),
-                resolveSubCategoryName(queryDto));
+                resolveSubCategoryName(queryDto),
+                queryDto.getViewCount() + 1);
     }
 
     private String resolveTopCategoryName(ProductDetailQueryDto queryDto) {
