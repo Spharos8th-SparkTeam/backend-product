@@ -192,6 +192,7 @@ backend-product
 ### 환경 설정
 
 현재 로컬 설정은 `src/main/resources/application.yaml`에 있다. 개발 환경은 `application-dev.yaml`을 사용한다.
+`MEDIA_BASE_URL`은 저장소 루트 `.env`로 관리한다. `.env`가 없으면 `.env.example`을 복사한다. `.env`는 Git에 올리지 않는다.
 
 | 항목 | 설정 위치 | 기본값(로컬) |
 | :--- | :--- | :--- |
@@ -201,9 +202,10 @@ backend-product
 | DB 사용자/비밀번호 | `spring.datasource.username` / `password` | 로컬 개발용 값 |
 | JPA DDL | `spring.jpa.hibernate.ddl-auto` | `update` |
 | Eureka | `eureka.client.service-url.defaultZone` | `http://localhost:8761/eureka/` |
+| 미디어 베이스 URL | `.env` `MEDIA_BASE_URL` → `media.base-url` | `http://localhost:9000` (예시) |
 
 - 비밀번호, JWT Secret, API Key 등 Secret은 README와 소스에 올리지 않는다.
-- 환경별로 바뀌는 값은 이후 `.env` / 환경변수로 분리할 예정이며, 현재는 로컬 `application.yaml`과 `application-dev.yaml`을 사용한다.
+- `MEDIA_BASE_URL` 외 환경별 값은 이후 `.env` / 환경변수로 분리할 예정이며, 현재는 로컬 `application.yaml`과 `application-dev.yaml`을 사용한다.
 
 ### 실행
 

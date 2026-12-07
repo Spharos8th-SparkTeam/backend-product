@@ -1,19 +1,15 @@
 package com.spark.backend_product.common.config;
 
-import org.springframework.core.env.Environment;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 @Component
 public class MediaProperties {
 
-    // 로컬 기본값. 운영에서는 MEDIA_BASE_URL 환경변수로 S3/CDN 공개 베이스 URL을 주입한다
-    private static final String LOCAL_MEDIA_BASE_URL = "http://localhost:9000";
-
     private final String mediaBaseUrl;
 
-    public MediaProperties(Environment environment) {
-        String configured = environment.getProperty("MEDIA_BASE_URL", LOCAL_MEDIA_BASE_URL);
-        this.mediaBaseUrl = trimTrailingSlash(configured.trim());
+    public MediaProperties(@Value("${media.base-url}") String mediaBaseUrl) {
+        this.mediaBaseUrl = trimTrailingSlash(mediaBaseUrl.trim());
     }
 
     public String buildMediaUrl(String fileName) {
