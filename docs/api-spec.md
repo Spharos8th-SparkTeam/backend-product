@@ -12,6 +12,7 @@
 | 유저 판매중 상품 조회 (내 상점 판매중 상품 조회) | GET | /api/v1 | /products/{userUuid}/sell |
 | 유저 판매 완료 상품 조회 (내 상점 판매 완료 상품 조회) | GET | /api/v1 | /products/{userUuid}/sold |
 | 상품 등록 | POST | /api/v1 | /products |
+| 사진/동영상 임시 미디어 저장 | POST | /api/v1 | /products/media/temp |
 | 상품 수정 | PUT | /api/v1 | /products/{productUuid} |
 | 상품 삭제 | DELETE | /api/v1 | /products/{productUuid} |
 | 상품 찜 등록 및 취소 | POST | /api/v1 | /products/{productUuid}/wishes |

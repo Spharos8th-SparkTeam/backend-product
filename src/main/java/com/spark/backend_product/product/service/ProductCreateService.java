@@ -64,7 +64,8 @@ public class ProductCreateService {
                 .build());
 
         // [현재 임시 처리 방식] 이미지 미수신, thumbnailed=1 더미 미디어 1건을 자동 생성한다
-        // [향후 변경 계획] S3 연동 후 요청 이미지로 product_media를 저장하도록 변경한다
+        // FE: 사진/동영상은 /media/temp로 TEMP 저장 후, 등록 시 mediaUuid 목록을 전달해야 한다
+        // [향후 변경 계획] TEMP 확정 미디어로 product_media를 저장하고 더미 생성을 제거한다
         productCreateRepository.saveProductMedia(ProductMedia.builder()
                 .productUuid(productUuid)
                 .thumbnailed(true)

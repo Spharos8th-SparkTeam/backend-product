@@ -12,6 +12,7 @@ ReSpark(글로벌 완구 중고거래 플랫폼)의 **상품 서비스**입니�
 기능 명세와 API 정의는 `docs`를 기준으로 한다.
 
 - 상품 등록 / 수정 / 삭제 / 상세 조회
+- 사진/동영상 임시 미디어 저장 (S3 업로드 후 TEMP 메타 저장)
 - 상품 목록 조회, 검색, 정렬(최신, 인기, 저가, 고가), 필터(물품 종류, 국가, 가격대, 판매 상태)
 - 메인페이지 신상품 / 인기상품 조회
 - 프로필(내 상점) 유저 판매중 / 판매완료 상품 조회 (커서 기반 무한 스크롤, 5x5)
@@ -33,6 +34,7 @@ ReSpark(글로벌 완구 중고거래 플랫폼)의 **상품 서비스**입니�
 | 유저 판매중 상품 조회 | GET | `/api/v1/products/{userUuid}/sell?cursor={cursor}` | 커서 기반 무한 스크롤, 한 번에 25개(5x5). `userUuid`가 판매하는 상품 중 판매중(`ON_SALE`)인 상품만 최신 등록순으로 조회한다. 첫 요청은 `cursor` 없이 호출하고, 이후에는 응답의 `nextCursor`를 `cursor`로 전달한다. 응답은 `content`(상품 카드 목록), `size`, `hasNext`, `nextCursor`이며 `hasNext`가 `false`이면 `nextCursor`는 `null`이다. `userUuid`가 36자가 아니면 400(4012), `cursor`가 36자가 아니거나 존재하지 않는 상품 UUID이면 400(4013)이다 |
 | 유저 판매완료 상품 조회 | GET | `/api/v1/products/{userUuid}/sold?cursor={cursor}` | 커서 기반 무한 스크롤, 한 번에 25개(5x5). `userUuid`가 판매하는 상품 중 판매완료(`SOLD`)인 상품만 최신 등록순으로 조회한다. 요청·응답·검증 규칙은 유저 판매중 상품 조회와 동일하다 |
 | 상품 등록 | POST | `/api/v1/products` | 요청 헤더 `X-Member-UUID`의 회원 UUID가 게이트웨이가 서명한 `X-Internal-Token`의 로그인 UUID와 일치할 때만 등록한다. 상품명, 설명, 가격, 2차 카테고리(국가), 판매 상태를 받아 `product`/`product_list`/`product_count`/`product_media`를 단일 트랜잭션으로 생성한다. 이미지는 요청으로 받지 않으며 `thumbnailed=1` 더미 미디어 1건을 자동 생성한다 |
+| 사진/동영상 임시 미디어 저장 | POST | `/api/v1/products/media/temp` | 판매 등록의 사진/동영상 가져오기 API다. 프론트가 S3에 파일을 직접 업로드한 뒤 `fileType`/`fileName`(S3 object key)/`fileSize`를 전달하면 `product_media_temp`에 `TEMP`로 저장하고 `mediaUuid`·`mediaUrl`을 응답한다. `fileType`은 `IMAGE`(png/jpg/jpeg) 또는 `VIDEO`(mp4/mov)다. 회원당 `TEMP` 미삭제 미디어는 최대 10개다. `mediaUrl`은 `MEDIA_BASE_URL` + `fileName`으로 구성한다. 업로드 URL 발급과 S3 PUT은 Next/프론트 범위다. `X-Member-UUID`는 `X-Internal-Token`과 일치해야 한다 |
 | 상품 수정 | PUT | `/api/v1/products/{productUuid}` | 해당 상품의 판매자만 수정한다. 요청 헤더 `X-Member-UUID`가 `X-Internal-Token` 로그인 UUID와 일치해야 한다. 상품명, 설명, 가격, 2차 카테고리(국가), 판매 상태를 받아 `product`/`product_list`/`product_count`/`product_media`를 단일 트랜잭션으로 수정한다. `delivery_fee_included`는 요청으로 받지 않으며 `false(0)`로 저장한다. 이미지는 요청으로 받지 않으며 기존 `product_media`를 유지한다. 판매완료(`SOLD`) 상태를 유지한 채 다른 필드를 바꾸면 400(4020)이고, 판매중(`ON_SALE`)으로 바꾸면 다른 필드도 함께 수정할 수 있다. `productUuid`가 없거나 36자가 아니면 400(4014), 없거나 삭제된 상품은 404(4401), 판매자가 아니면 403(4300)이다 |
 | 상품 삭제 | DELETE | `/api/v1/products/{productUuid}` | 해당 상품의 판매자만 삭제한다. 요청 헤더 `X-Member-UUID`가 `X-Internal-Token` 로그인 UUID와 일치해야 한다. `product`/`product_list`/`product_count`/`product_media`/`product_wish`를 단일 트랜잭션으로 변경한다. `product`/`product_list`/`product_media`는 soft delete로 DB에 유지하고, `product_count`와 `product_wish`는 hard delete한다. 이미지는 S3 연동 없이 `product_media.deleted_at`만 설정한다. `productUuid`가 없거나 36자가 아니면 400(4014), 없거나 삭제된 상품은 404(4401), 판매자가 아니면 403(4300)이다 |
 | 상품 찜 등록 및 취소 | POST | `/api/v1/products/{productUuid}/wishes` | 요청 헤더 `X-Member-UUID`가 `X-Internal-Token` 로그인 UUID와 일치해야 한다. 동일 회원이 해당 상품을 찜하지 않았으면 `product_wish`를 추가하고 `product_count.wish_count`를 1 증가시킨다. 이미 찜한 상태면 `product_wish`를 삭제하고 `wish_count`를 1 감소시킨다. `product_wish`와 `product_count`는 단일 트랜잭션으로 처리한다. 응답은 `productUuid`, `wished`(등록 후 `true`/취소 후 `false`), `wishCount`(변경 후 찜 수)이다. `productUuid`가 없거나 36자가 아니면 400(4014), 없거나 삭제된 상품은 404(4401)이다 |
@@ -57,6 +59,7 @@ ReSpark(글로벌 완구 중고거래 플랫폼)의 **상품 서비스**입니�
 | 메소드 | URI | 추가 검증 |
 | :--- | :--- | :--- |
 | POST | `/api/v1/products` | `X-Member-UUID` = 토큰 `sub` |
+| POST | `/api/v1/products/media/temp` | `X-Member-UUID` = 토큰 `sub` |
 | PUT | `/api/v1/products/{productUuid}` | 위 일치 + 해당 상품 판매자만 수정 가능 |
 | DELETE | `/api/v1/products/{productUuid}` | 위 일치 + 해당 상품 판매자만 삭제 가능 |
 | POST | `/api/v1/products/{productUuid}/wishes` | `X-Member-UUID` = 토큰 `sub` |

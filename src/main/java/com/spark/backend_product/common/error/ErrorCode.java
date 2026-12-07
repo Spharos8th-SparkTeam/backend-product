@@ -27,6 +27,11 @@ public enum ErrorCode {
     INVALID_CATEGORY_UUID(400, 4018, "유효하지 않은 카테고리 UUID입니다"),
     MISSING_MEMBER_UUID(400, 4019, "회원 식별자가 누락되었습니다"),
     PRODUCT_SOLD_NOT_UPDATABLE(400, 4020, "판매완료 상태를 유지하면 다른 필드는 수정할 수 없습니다"),
+    INVALID_MEDIA_FILE_TYPE(400, 4021, "미디어 파일 유형은 IMAGE 또는 VIDEO여야 합니다"),
+    INVALID_MEDIA_FILE_NAME(400, 4022, "미디어 파일명은 필수이며 255자 이하여야 합니다"),
+    INVALID_MEDIA_FILE_SIZE(400, 4023, "미디어 파일 크기는 1 이상이어야 합니다"),
+    INVALID_MEDIA_FILE_EXTENSION(400, 4024, "지원하지 않는 미디어 확장자입니다"),
+    MEDIA_TEMP_LIMIT_EXCEEDED(400, 4025, "임시 미디어는 최대 10개까지 첨부할 수 있습니다"),
 
     //HTTP 401 Unauthorized (code:4100~4199)
     INVALID_JWT(401, 4100, "유효하지 않은 JWT 토큰입니다."),

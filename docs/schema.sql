@@ -35,6 +35,19 @@ CREATE TABLE `product_media` (
 	`deleted_at`	DATETIME(6)	NULL
 );
 
+CREATE TABLE `product_media_temp` (
+	`id`	BIGINT	NOT NULL,
+	`media_uuid`	CHAR(36)	NOT NULL	COMMENT '외부 참조용 UUID',
+	`member_uuid`	CHAR(36)	NOT NULL	COMMENT '업로더 UUID',
+	`file_type`	VARCHAR(20)	NOT NULL	COMMENT 'ex) IMAGE, VIDEO',
+	`file_name`	VARCHAR(255)	NOT NULL	COMMENT 'S3 object key ex) /products/xxx.jpg',
+	`file_size`	BIGINT	NOT NULL,
+	`status`	VARCHAR(20)	NOT NULL	COMMENT 'TEMP, CONFIRMED',
+	`deleted_at`	DATETIME(6)	NULL,
+	`created_at`	DATETIME(6)	NOT NULL,
+	`updated_at`	DATETIME(6)	NOT NULL
+);
+
 CREATE TABLE `product_wish` (
 	`id`	BIGINT	NOT NULL,
 	`member_uuid`	CHAR(36)	NOT NULL	COMMENT 'one or many',
@@ -88,6 +101,12 @@ ALTER TABLE `product_count` ADD CONSTRAINT `PK_PRODUCT_COUNT` PRIMARY KEY (
 );
 ALTER TABLE `product_media` ADD CONSTRAINT `PK_PRODUCT_MEDIA` PRIMARY KEY (
 	`id`
+);
+ALTER TABLE `product_media_temp` ADD CONSTRAINT `PK_PRODUCT_MEDIA_TEMP` PRIMARY KEY (
+	`id`
+);
+ALTER TABLE `product_media_temp` ADD CONSTRAINT `UK_PRODUCT_MEDIA_TEMP_UUID` UNIQUE (
+	`media_uuid`
 );
 ALTER TABLE `product_wish` ADD CONSTRAINT `PK_PRODUCT_WISH` PRIMARY KEY (
 	`id`
