@@ -32,6 +32,10 @@ public enum ErrorCode {
     INVALID_MEDIA_FILE_SIZE(400, 4023, "미디어 파일 크기는 1 이상이어야 합니다"),
     INVALID_MEDIA_FILE_EXTENSION(400, 4024, "지원하지 않는 미디어 확장자입니다"),
     MEDIA_TEMP_LIMIT_EXCEEDED(400, 4025, "임시 미디어는 최대 10개까지 첨부할 수 있습니다"),
+    INVALID_MEDIA_UUID_LIST(400, 4026, "미디어 UUID 목록은 1개 이상 10개 이하여야 합니다"),
+    DUPLICATE_MEDIA_UUID(400, 4027, "중복된 미디어 UUID가 포함되어 있습니다"),
+    INVALID_MEDIA_UUID(400, 4028, "유효하지 않은 미디어 UUID입니다"),
+    MEDIA_IMAGE_REQUIRED(400, 4029, "사진은 최소 1개 이상 첨부해야 합니다"),
 
     //HTTP 401 Unauthorized (code:4100~4199)
     INVALID_JWT(401, 4100, "유효하지 않은 JWT 토큰입니다."),
@@ -43,6 +47,7 @@ public enum ErrorCode {
     //HTTP 404 Not Found (code:4400~4499)
     PRODUCT_CATEGORY_NOT_FOUND(404, 4400, "물품 카테고리를 찾을 수 없습니다"),
     PRODUCT_NOT_FOUND(404, 4401, "상품을 찾을 수 없습니다"),
+    MEDIA_TEMP_NOT_FOUND(404, 4402, "임시 미디어를 찾을 수 없습니다"),
 
     //HTTP 500 InternalServer Error (code:5000~5099)
     INTERNAL_SERVER_ERROR(500,5000,"서버 내부 오류입니다"),

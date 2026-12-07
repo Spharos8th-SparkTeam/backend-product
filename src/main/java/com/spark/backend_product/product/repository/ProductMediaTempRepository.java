@@ -3,6 +3,8 @@ package com.spark.backend_product.product.repository;
 import com.spark.backend_product.product.entity.ProductMediaTemp;
 import com.spark.backend_product.product.entity.custom.MediaTempStatus;
 import jakarta.persistence.EntityManager;
+import java.util.Collection;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
@@ -25,6 +27,25 @@ public class ProductMediaTempRepository {
                 .setParameter("memberUuid", memberUuid)
                 .setParameter("status", MediaTempStatus.TEMP)
                 .getSingleResult();
+    }
+
+    public List<ProductMediaTemp> findActiveTempsByMemberUuidAndMediaUuids(
+            String memberUuid,
+            Collection<String> mediaUuids) {
+        return entityManager.createQuery(
+                        """
+                                select pmt
+                                from ProductMediaTemp pmt
+                                where pmt.memberUuid = :memberUuid
+                                    and pmt.mediaUuid in :mediaUuids
+                                    and pmt.status = :status
+                                    and pmt.deletedAt is null
+                                """,
+                        ProductMediaTemp.class)
+                .setParameter("memberUuid", memberUuid)
+                .setParameter("mediaUuids", mediaUuids)
+                .setParameter("status", MediaTempStatus.TEMP)
+                .getResultList();
     }
 
     public ProductMediaTemp save(ProductMediaTemp productMediaTemp) {
