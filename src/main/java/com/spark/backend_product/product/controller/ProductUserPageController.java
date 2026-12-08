@@ -22,7 +22,7 @@ public class ProductUserPageController {
     private final ProductUserPageService productUserPageService;
 
     @Operation(summary = "유저 판매중 상품 조회",
-            description = "userUuid에 해당하는 유저가 등록한 상품 중 판매 상태가 판매중인 상품을 최신 등록순으로 25개(5x5)씩 조회하는 커서 기반 무한 스크롤 API이다. 첫 요청은 cursor 없이 호출하고, 이후에는 응답의 nextCursor를 cursor로 전달해 다음 25개를 조회한다. hasNext가 false이면 더 이상 조회할 상품이 없다. 존재하지 않는 cursor는 400을 반환한다.")
+            description = "userUuid에 해당하는 유저가 등록한 상품 중 판매 상태가 판매중인 상품을 최신 등록순으로 25개(5x5)씩 조회하는 커서 기반 무한 스크롤 API이다. 첫 요청은 cursor 없이 호출하고, 이후에는 응답의 nextCursor를 cursor로 전달해 다음 25개를 조회한다. hasNext가 false이면 더 이상 조회할 상품이 없다. 존재하지 않는 cursor는 400을 반환한다. 썸네일은 mediaUrl(MEDIA_BASE_URL+fileName), fileName(S3 key), fileSize, fileType을 포함한다.")
     @GetMapping("/{userUuid}/sell")
     @ResponseBody
     public ProductUserPageResponseDto getUserSellingProducts(
@@ -34,7 +34,7 @@ public class ProductUserPageController {
     }
 
     @Operation(summary = "유저 판매완료 상품 조회",
-            description = "userUuid에 해당하는 유저가 등록한 상품 중 판매 상태가 판매완료인 상품을 최신 등록순으로 25개(5x5)씩 조회하는 커서 기반 무한 스크롤 API이다. 첫 요청은 cursor 없이 호출하고, 이후에는 응답의 nextCursor를 cursor로 전달해 다음 25개를 조회한다. hasNext가 false이면 더 이상 조회할 상품이 없다. 존재하지 않는 cursor는 400을 반환한다.")
+            description = "userUuid에 해당하는 유저가 등록한 상품 중 판매 상태가 판매완료인 상품을 최신 등록순으로 25개(5x5)씩 조회하는 커서 기반 무한 스크롤 API이다. 첫 요청은 cursor 없이 호출하고, 이후에는 응답의 nextCursor를 cursor로 전달해 다음 25개를 조회한다. hasNext가 false이면 더 이상 조회할 상품이 없다. 존재하지 않는 cursor는 400을 반환한다. 썸네일은 mediaUrl(MEDIA_BASE_URL+fileName), fileName(S3 key), fileSize, fileType을 포함한다.")
     @GetMapping("/{userUuid}/sold")
     @ResponseBody
     public ProductUserPageResponseDto getUserSoldProducts(

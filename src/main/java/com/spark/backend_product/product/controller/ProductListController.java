@@ -24,7 +24,7 @@ public class ProductListController {
     private final ProductListService productListService;
 
     @Operation(summary = "전체 상품 목록 조회",
-            description = "전체 상품을 페이지당 25개씩 조회한다. 정렬은 최신순(기본값), 인기순(찜 수, 같으면 조회수), 낮은 가격순, 높은 가격순 중 선택한다. 국가를 선택하면 해당 국가의 상품만 조회한다. 판매 상태(전체 기본값, 판매중, 예약중, 판매완료)를 선택하면 해당 상태의 상품만 조회한다. 최저가와 최고가를 입력하면 최저가 이상 최고가 이하의 상품만 조회하며, 최저가는 최고가보다 클 수 없다. 범위를 벗어난 페이지는 빈 목록을 반환한다.")
+            description = "전체 상품을 페이지당 25개씩 조회한다. 정렬은 최신순(기본값), 인기순(찜 수, 같으면 조회수), 낮은 가격순, 높은 가격순 중 선택한다. 국가를 선택하면 해당 국가의 상품만 조회한다. 판매 상태(전체 기본값, 판매중, 예약중, 판매완료)를 선택하면 해당 상태의 상품만 조회한다. 최저가와 최고가를 입력하면 최저가 이상 최고가 이하의 상품만 조회하며, 최저가는 최고가보다 클 수 없다. 범위를 벗어난 페이지는 빈 목록을 반환한다. 썸네일은 mediaUrl(MEDIA_BASE_URL+fileName), fileName(S3 key), fileSize, fileType을 포함한다.")
     @GetMapping("/categories/all")
     @ResponseBody
     public ProductCardPageResponseDto getAllProducts(
@@ -48,7 +48,7 @@ public class ProductListController {
     }
 
     @Operation(summary = "카테고리 상품 목록 조회",
-            description = "1차 카테고리(물품 종류)에 속한 상품을 페이지당 25개씩 조회한다. 정렬, 국가, 판매 상태, 가격대 필터, 페이징, 응답 형식은 전체 상품 목록 조회와 동일하다. 1차 카테고리가 아니거나 존재하지 않는 카테고리 UUID는 404를 반환한다.")
+            description = "1차 카테고리(물품 종류)에 속한 상품을 페이지당 25개씩 조회한다. 정렬, 국가, 판매 상태, 가격대 필터, 페이징, 응답 형식은 전체 상품 목록 조회와 동일하다. 썸네일은 mediaUrl(MEDIA_BASE_URL+fileName), fileName(S3 key), fileSize, fileType을 포함한다. 1차 카테고리가 아니거나 존재하지 않는 카테고리 UUID는 404를 반환한다.")
     @GetMapping("/categories/{categoryUuid}")
     @ResponseBody
     public ProductCardPageResponseDto getCategoryProducts(

@@ -27,6 +27,7 @@ public class ProductSearchService {
     private final ProductSearchValidator productSearchValidator;
     private final ProductListValidator productListValidator;
     private final ProductFilterResolver productFilterResolver;
+    private final ProductCardMediaMapper productCardMediaMapper;
 
     public ProductCardPageResponseDto searchProducts(
             String keyword, int page, String sort, String categoryUuid, String country,
@@ -46,9 +47,10 @@ public class ProductSearchService {
                 .toList();
         Pageable pageable = PageRequest.of(page - 1, PRODUCT_SEARCH_PAGE_SIZE);
 
-        return ProductCardPageResponseDto.from(productSearchRepository.findProductCardsByKeywords(
-                keywords, topCategoryUuid, countryName, productStatus, minPrice, maxPrice,
-                sortType, pageable));
+        return ProductCardPageResponseDto.from(productCardMediaMapper.toMediaUrlCards(
+                productSearchRepository.findProductCardsByKeywords(
+                        keywords, topCategoryUuid, countryName, productStatus, minPrice, maxPrice,
+                        sortType, pageable)));
     }
 
 }

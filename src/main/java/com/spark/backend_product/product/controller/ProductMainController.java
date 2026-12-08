@@ -30,7 +30,9 @@ public class ProductMainController {
     }
 
     @Operation(summary = "메인페이지 신상품 목록 조회",
-            description = "판매완료를 제외한 등록일 기준 최신 상품 25개 중 랜덤 5개를 조회한다. 상품이 부족하면 있는 만큼만 반환한다.")
+            description = "판매완료를 제외한 등록일 기준 최신 상품 25개 중 랜덤 5개를 조회한다. "
+                    + "상품이 부족하면 있는 만큼만 반환한다. "
+                    + "썸네일은 mediaUrl(MEDIA_BASE_URL+fileName), fileName(S3 key), fileSize, fileType을 포함한다.")
     @GetMapping("/main/new")
     @ResponseBody
     public List<ProductCardResponseDto> getMainNewProducts() {
@@ -38,7 +40,9 @@ public class ProductMainController {
     }
 
     @Operation(summary = "메인페이지 인기 상품 목록 조회",
-            description = "판매완료를 제외한 인기순(찜 수, 같으면 조회수) 상위 25개 중 랜덤 5개를 조회한다. 상품이 부족하면 있는 만큼만 반환한다.")
+            description = "판매완료를 제외한 인기순(찜 수, 같으면 조회수) 상위 25개 중 랜덤 5개를 조회한다. "
+                    + "상품이 부족하면 있는 만큼만 반환한다. "
+                    + "썸네일은 mediaUrl(MEDIA_BASE_URL+fileName), fileName(S3 key), fileSize, fileType을 포함한다.")
     @GetMapping("/main/popular")
     @ResponseBody
     public List<ProductCardResponseDto> getMainPopularProducts() {

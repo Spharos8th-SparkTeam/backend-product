@@ -32,6 +32,7 @@ public class ProductWishListController {
                     + "hasNext가 false이면 더 이상 조회할 상품이 없다. "
                     + "X-Member-UUID는 X-Internal-Token과 일치해야 한다. "
                     + "존재하지 않는 cursor는 400(4013)이다. "
+                    + "썸네일은 mediaUrl(MEDIA_BASE_URL+fileName), fileName(S3 key), fileSize, fileType을 포함한다. "
                     + "Swagger UI에서는 우측 상단 Authorize에 두 헤더를 설정한 뒤 호출한다.")
     @SecurityRequirement(name = SwaggerConfig.MEMBER_UUID_SCHEME)
     @SecurityRequirement(name = SwaggerConfig.INTERNAL_TOKEN_SCHEME)
