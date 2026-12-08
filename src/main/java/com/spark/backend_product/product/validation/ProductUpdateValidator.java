@@ -90,7 +90,8 @@ public class ProductUpdateValidator {
             String title,
             String description,
             BigDecimal price,
-            String categoryUuid) {
+            String categoryUuid,
+            List<String> mediaUuids) {
         if (productList.getStatus() != Status.SOLD) {
             return;
         }
@@ -103,8 +104,9 @@ public class ProductUpdateValidator {
         boolean descriptionChanged = !Objects.equals(product.getDescription(), description);
         boolean priceChanged = product.getPrice().compareTo(price) != 0;
         boolean categoryChanged = !Objects.equals(productList.getCategoryUuid(), categoryUuid);
+        boolean mediaProvided = mediaUuids != null && !mediaUuids.isEmpty();
 
-        if (titleChanged || descriptionChanged || priceChanged || categoryChanged) {
+        if (titleChanged || descriptionChanged || priceChanged || categoryChanged || mediaProvided) {
             throw new BusinessException(ErrorCode.PRODUCT_SOLD_NOT_UPDATABLE);
         }
     }

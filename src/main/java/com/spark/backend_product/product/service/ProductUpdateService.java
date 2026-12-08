@@ -60,7 +60,14 @@ public class ProductUpdateService {
 
         Status currentStatus = productList.getStatus();
         productUpdateValidator.validateSoldProductOnlyStatusChange(
-                product, productList, status, title, description, price, category.getCategoryUuid());
+                product,
+                productList,
+                status,
+                title,
+                description,
+                price,
+                category.getCategoryUuid(),
+                request.getMediaUuids());
 
         boolean soldStatusOnlyUpdate = currentStatus == Status.SOLD && status != Status.ON_SALE;
         if (soldStatusOnlyUpdate) {
