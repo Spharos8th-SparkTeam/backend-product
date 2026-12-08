@@ -48,6 +48,7 @@ public class SecurityConfig {
 
     private static final String[] PUBLIC_DELETE_PATHS = {
             "/api/v1/products/*",
+            "/api/v1/products/media/temp/*",
     };
 
     private final CustomAuthenticationEntryPoint customAuthenticationEntryPoint;

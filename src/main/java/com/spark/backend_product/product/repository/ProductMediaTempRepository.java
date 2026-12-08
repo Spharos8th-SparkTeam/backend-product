@@ -5,6 +5,7 @@ import com.spark.backend_product.product.entity.custom.MediaTempStatus;
 import jakarta.persistence.EntityManager;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
@@ -46,6 +47,26 @@ public class ProductMediaTempRepository {
                 .setParameter("mediaUuids", mediaUuids)
                 .setParameter("status", MediaTempStatus.TEMP)
                 .getResultList();
+    }
+
+    public Optional<ProductMediaTemp> findActiveTempByMemberUuidAndMediaUuid(
+            String memberUuid,
+            String mediaUuid) {
+        List<ProductMediaTemp> temps = entityManager.createQuery(
+                        """
+                                select pmt
+                                from ProductMediaTemp pmt
+                                where pmt.memberUuid = :memberUuid
+                                    and pmt.mediaUuid = :mediaUuid
+                                    and pmt.status = :status
+                                    and pmt.deletedAt is null
+                                """,
+                        ProductMediaTemp.class)
+                .setParameter("memberUuid", memberUuid)
+                .setParameter("mediaUuid", mediaUuid)
+                .setParameter("status", MediaTempStatus.TEMP)
+                .getResultList();
+        return temps.stream().findFirst();
     }
 
     public List<ProductMediaTemp> findConfirmedByFileNames(Collection<String> fileNames) {

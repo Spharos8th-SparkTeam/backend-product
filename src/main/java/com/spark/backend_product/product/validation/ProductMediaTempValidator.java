@@ -11,11 +11,25 @@ import org.springframework.stereotype.Component;
 public class ProductMediaTempValidator {
 
     public static final int MAX_TEMP_MEDIA_COUNT = 10;
+    private static final int UUID_LENGTH = 36;
 
     public void validateRequest(ProductMediaTempCreateRequestDto request) {
         if (request == null) {
             throw new BusinessException(ErrorCode.INVALID_MEDIA_FILE_TYPE);
         }
+    }
+
+    public String validateMediaUuid(String mediaUuid) {
+        if (mediaUuid == null || mediaUuid.isBlank()) {
+            throw new BusinessException(ErrorCode.INVALID_MEDIA_UUID);
+        }
+
+        String trimmedMediaUuid = mediaUuid.trim();
+        if (trimmedMediaUuid.length() != UUID_LENGTH) {
+            throw new BusinessException(ErrorCode.INVALID_MEDIA_UUID);
+        }
+
+        return trimmedMediaUuid;
     }
 
     public MediaFileType validateFileType(String fileType) {
