@@ -63,7 +63,7 @@ public class ProductCreateValidator {
 
     public List<String> validateMediaUuids(List<String> mediaUuids) {
         if (mediaUuids == null || mediaUuids.isEmpty()
-                || mediaUuids.size() > ProductMediaTempValidator.MAX_TEMP_MEDIA_COUNT) {
+                || mediaUuids.size() > ProductMediaTempCreateValidator.MAX_TEMP_MEDIA_COUNT) {
             throw new BusinessException(ErrorCode.INVALID_MEDIA_UUID_LIST);
         }
 
