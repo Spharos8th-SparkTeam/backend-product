@@ -33,4 +33,19 @@ public class ProductMediaTempDeleteRepository {
                 .getResultList();
         return temps.stream().findFirst();
     }
+
+    public List<ProductMediaTemp> findActiveTempsByMemberUuid(String memberUuid) {
+        return entityManager.createQuery(
+                        """
+                                select pmt
+                                from ProductMediaTemp pmt
+                                where pmt.memberUuid = :memberUuid
+                                    and pmt.status = :status
+                                    and pmt.deletedAt is null
+                                """,
+                        ProductMediaTemp.class)
+                .setParameter("memberUuid", memberUuid)
+                .setParameter("status", MediaTempStatus.TEMP)
+                .getResultList();
+    }
 }
