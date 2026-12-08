@@ -7,9 +7,12 @@ import com.spark.backend_product.product.entity.Product;
 import com.spark.backend_product.product.entity.ProductCount;
 import com.spark.backend_product.product.entity.ProductList;
 import com.spark.backend_product.product.entity.ProductMedia;
+import com.spark.backend_product.product.entity.ProductMediaTemp;
 import com.spark.backend_product.product.repository.ProductDeleteRepository;
+import com.spark.backend_product.product.repository.ProductMediaTempRepository;
 import com.spark.backend_product.product.validation.ProductDeleteValidator;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -20,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class ProductDeleteService {
 
     private final ProductDeleteRepository productDeleteRepository;
+    private final ProductMediaTempRepository productMediaTempRepository;
     private final ProductDeleteValidator productDeleteValidator;
 
     @Transactional
@@ -37,21 +41,32 @@ public class ProductDeleteService {
 
         productDeleteValidator.validateSellerOwnership(productList, sellerUuid);
 
+        // FE: 삭제 확인 모달에서 확정한 뒤에만 본 API를 호출하고, 성공 시 상품 목록 조회로 이동한다
         LocalDateTime deletedAt = LocalDateTime.now();
         product.markDeleted(deletedAt);
         productList.markDeleted(deletedAt);
-        softDeleteProductMedia(productMedias, deletedAt);
+        softDeleteProductMedias(productMedias, deletedAt);
         productDeleteRepository.deleteProductCount(productCount);
         productDeleteRepository.deleteProductWishesByProductUuid(validatedProductUuid);
 
         return ProductManageDeleteResponseDto.of(validatedProductUuid);
     }
 
-    private void softDeleteProductMedia(List<ProductMedia> productMedias, LocalDateTime deletedAt) {
-        // [현재 임시 처리 방식] S3 연동 없이 product_media만 soft delete(deleted_at) 처리한다
-        // [향후 변경 계획] S3 파일 삭제와 3개월 후 DB 물리 삭제를 스케줄러로 처리한다
+    private void softDeleteProductMedias(List<ProductMedia> productMedias, LocalDateTime deletedAt) {
+        // S3 object는 즉시 삭제하지 않고, soft delete 후 3개월 뒤 스케줄러가 S3·DB를 물리 삭제한다
+        List<String> fileNames = new ArrayList<>(productMedias.size());
         for (ProductMedia productMedia : productMedias) {
             productMedia.markDeleted(deletedAt);
+            fileNames.add(productMedia.getFileName());
+        }
+        softDeleteConfirmedTemps(fileNames, deletedAt);
+    }
+
+    private void softDeleteConfirmedTemps(List<String> fileNames, LocalDateTime deletedAt) {
+        List<ProductMediaTemp> confirmedTemps =
+                productMediaTempRepository.findConfirmedByFileNames(fileNames);
+        for (ProductMediaTemp confirmedTemp : confirmedTemps) {
+            confirmedTemp.markDeleted(deletedAt);
         }
     }
 

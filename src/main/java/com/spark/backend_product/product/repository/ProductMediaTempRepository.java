@@ -48,6 +48,25 @@ public class ProductMediaTempRepository {
                 .getResultList();
     }
 
+    public List<ProductMediaTemp> findConfirmedByFileNames(Collection<String> fileNames) {
+        if (fileNames == null || fileNames.isEmpty()) {
+            return List.of();
+        }
+
+        return entityManager.createQuery(
+                        """
+                                select pmt
+                                from ProductMediaTemp pmt
+                                where pmt.fileName in :fileNames
+                                    and pmt.status = :status
+                                    and pmt.deletedAt is null
+                                """,
+                        ProductMediaTemp.class)
+                .setParameter("fileNames", fileNames)
+                .setParameter("status", MediaTempStatus.CONFIRMED)
+                .getResultList();
+    }
+
     public ProductMediaTemp save(ProductMediaTemp productMediaTemp) {
         entityManager.persist(productMediaTemp);
         return productMediaTemp;
