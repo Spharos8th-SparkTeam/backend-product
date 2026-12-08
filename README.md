@@ -12,7 +12,7 @@ ReSpark(글로벌 완구 중고거래 플랫폼)의 **상품 서비스**입니�
 기능 명세와 API 정의는 `docs`를 기준으로 한다.
 
 - 상품 등록 / 수정 / 삭제 / 상세 조회
-- 사진/동영상 임시 미디어 저장 (S3 업로드 후 TEMP 메타 저장)
+- 사진/동영상 임시 미디어 저장 / 단건·일괄 soft delete (S3 업로드 후 TEMP 메타 저장)
 - 상품 목록 조회, 검색, 정렬(최신, 인기, 저가, 고가), 필터(물품 종류, 국가, 가격대, 판매 상태)
 - 메인페이지 신상품 / 인기상품 조회
 - 프로필(내 상점) 유저 판매중 / 판매완료 상품 조회 (커서 기반 무한 스크롤, 5x5)
@@ -35,6 +35,8 @@ ReSpark(글로벌 완구 중고거래 플랫폼)의 **상품 서비스**입니�
 | 유저 판매완료 상품 조회 | GET | `/api/v1/products/{userUuid}/sold?cursor={cursor}` | 커서 기반 무한 스크롤, 한 번에 25개(5x5). `userUuid`가 판매하는 상품 중 판매완료(`SOLD`)인 상품만 최신 등록순으로 조회한다. 요청·응답·검증 규칙은 유저 판매중 상품 조회와 동일하다 |
 | 상품 등록 | POST | `/api/v1/products` | 요청 헤더 `X-Member-UUID`의 회원 UUID가 게이트웨이가 서명한 `X-Internal-Token`의 로그인 UUID와 일치할 때만 등록한다. 상품명, 설명, 가격, 2차 카테고리(국가), 판매 상태, `mediaUuids`(TEMP 미디어 UUID 목록)를 받아 `product`/`product_list`/`product_count`/`product_media`를 단일 트랜잭션으로 생성한다. `mediaUuids`는 1~10개이며 사진(`IMAGE`) 최소 1개가 필요하다. 목록 순서가 `sortOrder`가 되고 첫 항목이 대표 이미지(`thumbnailed=1`)다. 해당 TEMP는 `CONFIRMED`로 변경한다. 없거나 본인 TEMP가 아니면 404(4402), 사진이 없으면 400(4029)이다 |
 | 사진/동영상 임시 미디어 저장 | POST | `/api/v1/products/media/temp` | 판매 등록의 사진/동영상 가져오기 API다. 프론트가 S3에 파일을 직접 업로드한 뒤 `fileType`/`fileName`(S3 object key)/`fileSize`를 전달하면 `product_media_temp`에 `TEMP`로 저장하고 `mediaUuid`·`mediaUrl`을 응답한다. `fileType`은 `IMAGE`(png/jpg/jpeg) 또는 `VIDEO`(mp4/mov)다. 회원당 `TEMP` 미삭제 미디어는 최대 10개다. `mediaUrl`은 `MEDIA_BASE_URL` + `fileName`으로 구성한다. 업로드 URL 발급과 S3 PUT은 Next/프론트 범위다. `X-Member-UUID`는 `X-Internal-Token`과 일치해야 한다 |
+| 사진/동영상 임시 미디어 단건 삭제 | DELETE | `/api/v1/products/media/temp/{mediaUuid}` | 판매 등록/수정 화면에서 개별 사진·동영상을 제거할 때 호출한다. 요청 헤더 `X-Member-UUID`가 `X-Internal-Token` 로그인 UUID와 일치해야 한다. 해당 회원의 활성 `TEMP`(`status=TEMP`, `deleted_at IS NULL`)만 soft delete하며 `deleted_at`을 채운다. `status`는 `TEMP`로 유지한다. `CONFIRMED`·다른 회원 TEMP·이미 삭제된 TEMP는 삭제하지 않으며 404(4402)다. `mediaUuid`가 없거나 36자가 아니면 400(4028)이다. S3 객체와 DB 물리 삭제는 즉시 하지 않는다 |
+| 사진/동영상 임시 미디어 일괄 삭제 | DELETE | `/api/v1/products/media/temp` | 판매 등록 취소·재진입 시 해당 회원의 활성 `TEMP`를 모두 정리할 때 호출한다. 요청 헤더 `X-Member-UUID`가 `X-Internal-Token` 로그인 UUID와 일치해야 한다. 본인 `status=TEMP`이고 `deleted_at IS NULL`인 행만 soft delete한다. `CONFIRMED`는 대상이 아니다. 삭제 대상이 없어도 성공으로 처리한다. S3 객체와 DB 물리 삭제는 즉시 하지 않는다 |
 | 상품 수정 | PUT | `/api/v1/products/{productUuid}` | 해당 상품의 판매자만 수정한다. 요청 헤더 `X-Member-UUID`가 `X-Internal-Token` 로그인 UUID와 일치해야 한다. 상품명, 설명, 가격, 2차 카테고리(국가), 판매 상태, `mediaUuids`(TEMP 미디어 UUID 목록)를 받아 `product`/`product_list`/`product_count`/`product_media`를 단일 트랜잭션으로 수정한다. `delivery_fee_included`는 요청으로 받지 않으며 `false(0)`로 저장한다. `mediaUuids`는 1~10개이며 사진(`IMAGE`) 최소 1개가 필요하다. 기존 `product_media`는 soft delete 후 TEMP를 확정 저장하고 status를 `CONFIRMED`로 변경한다. 목록 순서가 `sortOrder`가 되고 첫 항목이 대표 이미지(`thumbnailed=1`)다. 판매완료(`SOLD`) 상태를 유지한 채 다른 필드나 `mediaUuids`를 바꾸면 400(4020)이다. 판매중(`ON_SALE`)으로 바꾸면 다른 필드와 미디어도 함께 수정할 수 있다. 없거나 본인 TEMP가 아니면 404(4402), 사진이 없으면 400(4029)이다. `productUuid`가 없거나 36자가 아니면 400(4014), 없거나 삭제된 상품은 404(4401), 판매자가 아니면 403(4300)이다 |
 | 상품 삭제 | DELETE | `/api/v1/products/{productUuid}` | 해당 상품의 판매자만 삭제한다. 요청 헤더 `X-Member-UUID`가 `X-Internal-Token` 로그인 UUID와 일치해야 한다. `product`/`product_list`/`product_count`/`product_media`/`product_wish`를 단일 트랜잭션으로 변경한다. `product`/`product_list`/`product_media`는 soft delete로 DB에 유지하고, `product_count`와 `product_wish`는 hard delete한다. 확정 미디어(`product_media_temp` `CONFIRMED`)도 `file_name`(S3 object key) 기준으로 soft delete한다. S3 객체와 DB 물리 삭제는 즉시 하지 않으며 명세대로 3개월 후 스케줄러에서 처리한다. `productUuid`가 없거나 36자가 아니면 400(4014), 없거나 삭제된 상품은 404(4401), 판매자가 아니면 403(4300)이다 |
 | 상품 찜 등록 및 취소 | POST | `/api/v1/products/{productUuid}/wishes` | 요청 헤더 `X-Member-UUID`가 `X-Internal-Token` 로그인 UUID와 일치해야 한다. 동일 회원이 해당 상품을 찜하지 않았으면 `product_wish`를 추가하고 `product_count.wish_count`를 1 증가시킨다. 이미 찜한 상태면 `product_wish`를 삭제하고 `wish_count`를 1 감소시킨다. `product_wish`와 `product_count`는 단일 트랜잭션으로 처리한다. 응답은 `productUuid`, `wished`(등록 후 `true`/취소 후 `false`), `wishCount`(변경 후 찜 수)이다. `productUuid`가 없거나 36자가 아니면 400(4014), 없거나 삭제된 상품은 404(4401)이다 |
@@ -61,6 +63,8 @@ ReSpark(글로벌 완구 중고거래 플랫폼)의 **상품 서비스**입니�
 | :--- | :--- | :--- |
 | POST | `/api/v1/products` | `X-Member-UUID` = 토큰 `sub` |
 | POST | `/api/v1/products/media/temp` | `X-Member-UUID` = 토큰 `sub` |
+| DELETE | `/api/v1/products/media/temp/{mediaUuid}` | `X-Member-UUID` = 토큰 `sub` (본인 활성 TEMP만) |
+| DELETE | `/api/v1/products/media/temp` | `X-Member-UUID` = 토큰 `sub` (본인 활성 TEMP만) |
 | PUT | `/api/v1/products/{productUuid}` | 위 일치 + 해당 상품 판매자만 수정 가능 |
 | DELETE | `/api/v1/products/{productUuid}` | 위 일치 + 해당 상품 판매자만 삭제 가능 |
 | POST | `/api/v1/products/{productUuid}/wishes` | `X-Member-UUID` = 토큰 `sub` |
