@@ -5,16 +5,15 @@ import com.spark.backend_product.product.dto.response.ProductCategoryResponseDto
 import com.spark.backend_product.product.service.ProductMainService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Controller;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseBody;
-
-import java.util.List;
+import org.springframework.web.bind.annotation.RestController;
 
 @Tag(name = "Product Main", description = "상품 메인페이지 API")
-@Controller
+@RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/products")
 public class ProductMainController {
@@ -24,9 +23,8 @@ public class ProductMainController {
     @Operation(summary = "최상위 물품 카테고리 목록 조회",
             description = "depth가 1인 최상위 카테고리만 조회하며 하위 카테고리는 포함하지 않는다.")
     @GetMapping("/categories")
-    @ResponseBody
-    public List<ProductCategoryResponseDto> getTopProductCategories() {
-        return productMainService.getTopProductCategories();
+    public ResponseEntity<List<ProductCategoryResponseDto>> getTopProductCategories() {
+        return ResponseEntity.ok(productMainService.getTopProductCategories());
     }
 
     @Operation(summary = "메인페이지 신상품 목록 조회",
@@ -34,9 +32,8 @@ public class ProductMainController {
                     + "상품이 부족하면 있는 만큼만 반환한다. "
                     + "썸네일은 mediaUrl(MEDIA_BASE_URL+fileName), fileName(S3 key), fileSize, fileType을 포함한다.")
     @GetMapping("/main/new")
-    @ResponseBody
-    public List<ProductCardResponseDto> getMainNewProducts() {
-        return productMainService.getMainNewProducts();
+    public ResponseEntity<List<ProductCardResponseDto>> getMainNewProducts() {
+        return ResponseEntity.ok(productMainService.getMainNewProducts());
     }
 
     @Operation(summary = "메인페이지 인기 상품 목록 조회",
@@ -44,9 +41,8 @@ public class ProductMainController {
                     + "상품이 부족하면 있는 만큼만 반환한다. "
                     + "썸네일은 mediaUrl(MEDIA_BASE_URL+fileName), fileName(S3 key), fileSize, fileType을 포함한다.")
     @GetMapping("/main/popular")
-    @ResponseBody
-    public List<ProductCardResponseDto> getMainPopularProducts() {
-        return productMainService.getMainPopularProducts();
+    public ResponseEntity<List<ProductCardResponseDto>> getMainPopularProducts() {
+        return ResponseEntity.ok(productMainService.getMainPopularProducts());
     }
 
 }
