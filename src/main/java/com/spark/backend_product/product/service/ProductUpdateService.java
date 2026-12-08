@@ -2,7 +2,6 @@ package com.spark.backend_product.product.service;
 
 import com.spark.backend_product.common.error.BusinessException;
 import com.spark.backend_product.common.error.ErrorCode;
-import com.spark.backend_product.product.constant.ProductDummyMedia;
 import com.spark.backend_product.product.dto.request.ProductManageUpdateRequestDto;
 import com.spark.backend_product.product.dto.response.ProductManageUpdateResponseDto;
 import com.spark.backend_product.product.entity.Product;
@@ -10,11 +9,14 @@ import com.spark.backend_product.product.entity.ProductCategory;
 import com.spark.backend_product.product.entity.ProductCount;
 import com.spark.backend_product.product.entity.ProductList;
 import com.spark.backend_product.product.entity.ProductMedia;
+import com.spark.backend_product.product.entity.ProductMediaTemp;
 import com.spark.backend_product.product.entity.custom.Status;
 import com.spark.backend_product.product.repository.ProductCategoryRepository;
+import com.spark.backend_product.product.repository.ProductMediaTempRepository;
 import com.spark.backend_product.product.repository.ProductUpdateRepository;
 import com.spark.backend_product.product.validation.ProductUpdateValidator;
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -26,6 +28,7 @@ public class ProductUpdateService {
 
     private final ProductUpdateRepository productUpdateRepository;
     private final ProductCategoryRepository productCategoryRepository;
+    private final ProductMediaTempRepository productMediaTempRepository;
     private final ProductUpdateValidator productUpdateValidator;
 
     @Transactional
@@ -59,43 +62,54 @@ public class ProductUpdateService {
         productUpdateValidator.validateSoldProductOnlyStatusChange(
                 product, productList, status, title, description, price, category.getCategoryUuid());
 
-        if (currentStatus == Status.SOLD && status != Status.ON_SALE) {
+        boolean soldStatusOnlyUpdate = currentStatus == Status.SOLD && status != Status.ON_SALE;
+        if (soldStatusOnlyUpdate) {
             productList.updateStatus(status);
             product.updateProductInfo(
                     product.getTitle(), product.getDescription(), product.getPrice(), false);
         } else {
             product.updateProductInfo(title, description, price, false);
             productList.updateProductList(category.getCategoryUuid(), status);
+
+            // FE: 수정 전 /media/temp로 TEMP 저장 후, 업로드 순서대로 mediaUuid 목록을 전달한다
+            List<String> mediaUuids = productUpdateValidator.validateMediaUuids(request.getMediaUuids());
+            List<ProductMediaTemp> foundTemps =
+                    productMediaTempRepository.findActiveTempsByMemberUuidAndMediaUuids(
+                            sellerUuid, mediaUuids);
+            List<ProductMediaTemp> orderedTemps =
+                    productUpdateValidator.validateAndOrderTempMedias(mediaUuids, foundTemps);
+            replaceProductMedia(validatedProductUuid, productMedias, orderedTemps);
         }
 
         productCount.updateCounts(productCount.getWishCount(), productCount.getViewCount());
-        refreshProductMedia(validatedProductUuid, productMedias);
 
         return ProductManageUpdateResponseDto.of(validatedProductUuid);
     }
 
-    private void refreshProductMedia(String productUuid, List<ProductMedia> productMedias) {
-        // [현재 임시 처리 방식] 이미지 미수신, 기존 product_media를 유지하거나 더미 1건을 갱신한다
-        // [향후 변경 계획] S3 연동 후 요청 이미지로 product_media를 교체 저장하도록 변경한다
-        if (productMedias.isEmpty()) {
-            productUpdateRepository.saveProductMedia(ProductMedia.builder()
-                    .productUuid(productUuid)
-                    .thumbnailed(true)
-                    .sortOrder(ProductDummyMedia.SORT_ORDER)
-                    .fileType(ProductDummyMedia.FILE_TYPE)
-                    .fileName(ProductDummyMedia.FILE_NAME)
-                    .fileSize(ProductDummyMedia.FILE_SIZE)
-                    .build());
-            return;
+    private void replaceProductMedia(
+            String productUuid,
+            List<ProductMedia> existingMedias,
+            List<ProductMediaTemp> orderedTemps) {
+        LocalDateTime deletedAt = LocalDateTime.now();
+        for (ProductMedia productMedia : existingMedias) {
+            productMedia.markDeleted(deletedAt);
         }
 
-        for (ProductMedia productMedia : productMedias) {
-            productMedia.updateMedia(
-                    productMedia.isThumbnailed(),
-                    productMedia.getSortOrder(),
-                    productMedia.getFileType(),
-                    productMedia.getFileName(),
-                    productMedia.getFileSize());
+        for (int index = 0; index < orderedTemps.size(); index++) {
+            ProductMediaTemp temp = orderedTemps.get(index);
+            int sortOrder = index + 1;
+            boolean thumbnailed = index == 0;
+
+            productUpdateRepository.saveProductMedia(ProductMedia.builder()
+                    .productUuid(productUuid)
+                    .thumbnailed(thumbnailed)
+                    .sortOrder(sortOrder)
+                    .fileType(temp.getFileType())
+                    .fileName(temp.getFileName())
+                    .fileSize(temp.getFileSize())
+                    .build());
+
+            temp.confirm();
         }
     }
 
