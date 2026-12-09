@@ -207,6 +207,7 @@ backend-product
 
 현재 로컬 설정은 `src/main/resources/application.yaml`에 있다. 개발 환경은 `application-dev.yaml`을 사용한다.
 `MEDIA_BASE_URL`은 저장소 루트 `.env`로 관리한다. `.env`가 없으면 `.env.example`을 복사한다. `.env`는 Git에 올리지 않는다.
+개발·운영 배포 컨테이너에는 GitHub Secrets의 `MEDIA_BASE_URL`을 전달한다. 값이 없으면 기존 컨테이너를 제거하기 전에 배포를 중단한다.
 
 | 항목 | 설정 위치 | 기본값(로컬) |
 | :--- | :--- | :--- |
