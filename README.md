@@ -141,37 +141,47 @@ Swagger UI 경로(`/swagger-ui/**`, `/v3/api-docs/**`)도 인증 없이 열려 �
 
 ```
 backend-product
+├── .env.example              # MEDIA_BASE_URL 예시 (실제 .env는 Git 제외)
 ├── .github/workflows/        # CI/CD (GitHub Actions)
 ├── Dockerfile                # 상품 서비스 컨테이너 이미지
 ├── docs/
 │   ├── project-overview.md   # 아키텍처 개요
 │   ├── feature-spec.md       # 기능 명세서
 │   ├── api-spec.md           # API 정의서
-│   ├── schema.sql            # DB 스키마
+│   ├── schema.sql            # DB 스키마 (product_media_temp 포함)
 │   ├── dummy-data.sql        # 더미 데이터 (상품 30개)
 │   └── dummy-data-user-sell.sql  # 유저 판매중/판매완료 확인용 추가 더미 데이터 (상품 30개)
 ├── src/main/resources/
-│   ├── application.yaml      # 로컬 서버·DB·JPA·Eureka 설정
+│   ├── application.yaml      # 로컬 서버·DB·JPA·Eureka·media.base-url (.env 로드)
 │   ├── application-dev.yaml  # 개발(dev) 프로파일 설정
 │   └── application-prod.yaml # 운영(prod) 프로파일 설정
 └── src/main/java/com/spark/backend_product/
     ├── BackendProductApplication.java
     ├── common/
     │   ├── auth/             # LoginMember (X-Member-UUID, X-Internal-Token 검증)
-    │   ├── config/           # SwaggerConfig, SecurityConfig
+    │   ├── config/           # SwaggerConfig, SecurityConfig, MediaProperties
     │   ├── entity/           # BaseEntity (createdAt, updatedAt)
     │   └── error/            # 공통 예외 처리
     └── product/
-        ├── controller/       # ProductMain/List/Search/Detail/UserPage/Create/Update/Delete/Wish/WishList
+        ├── controller/       # Main/List/Search/Detail/UserPage/Create/Update/Delete
+        │                     # MediaTempCreate/MediaTempDelete/Wish/WishList
         ├── service/          # 위 컨트롤러 대응 서비스 + ProductFilterResolver
+        │                     # + ProductCardMediaMapper (목록 썸네일 mediaUrl 공통 구성)
         ├── repository/       # 위 기능별 Repository + ProductCategoryRepository
+        │                     # + ProductMediaTemp(Create/Delete)Repository
         ├── validation/       # 위 기능별 Validator + ProductManageValidator
+        │                     # + ProductMediaTempCreate/DeleteValidator
         ├── dto/
         │   ├── request/      # ProductSortType, ProductManageCreate/UpdateRequestDto
-        │   └── response/     # ProductCard/Page, Detail, UserPage, Manage*, Wish, WishList 등
-        └── entity/           # Product, ProductList, ProductCategory, ProductCount, ProductMedia,
-                              # ProductWish, ProductAiRecognition, ProductSoldPrice
+        │   │                 # ProductMediaTempCreateRequestDto
+        │   └── response/     # ProductCard/Page, Detail(+Media), UserPage, Manage*
+        │                     # MediaTempCreate/Delete/BulkDelete, Wish, WishList 등
+        └── entity/           # Product, ProductList, ProductCategory, ProductCount
+                              # ProductMedia, ProductMediaTemp, ProductWish
+                              # ProductAiRecognition, ProductSoldPrice
             └── custom/       # Status (ON_SALE, RESERVED, SOLD)
+                              # MediaFileType (IMAGE, VIDEO)
+                              # MediaTempStatus (TEMP, CONFIRMED)
 ```
 
 ### 공통 에러 처리 (`common/error`)
@@ -209,7 +219,8 @@ backend-product
 | 미디어 베이스 URL | `.env` `MEDIA_BASE_URL` → `media.base-url` | `http://localhost:9000` (예시) |
 
 - 비밀번호, JWT Secret, API Key 등 Secret은 README와 소스에 올리지 않는다.
-- `MEDIA_BASE_URL` 외 환경별 값은 이후 `.env` / 환경변수로 분리할 예정이며, 현재는 로컬 `application.yaml`과 `application-dev.yaml`을 사용한다.
+- `mediaUrl`은 `MEDIA_BASE_URL` + `fileName`(S3 object key)으로 구성한다. `MediaProperties`가 `media.base-url`을 주입받는다.
+- DB·Eureka 등 그 외 로컬/개발 값은 현재 `application.yaml`, `application-dev.yaml`을 사용한다.
 
 ### 실행
 
@@ -307,7 +318,7 @@ springdoc-openapi를 사용하며, 설정은 `SwaggerConfig`에 있다. `Securit
 
 - 로컬 포트는 `application.yaml`의 `server.port`(`8080`) 기준이다.
 - 배포(AWS EC2)에서는 컨테이너를 Docker 네트워크 `spharos` 안에서만 실행하고 포트를 외부에 직접 열지 않는다. 배포 환경의 Swagger 외부 접속 주소는 아직 정해지지 않았다.
-- 상품 등록/수정/삭제, 찜 등록·취소, 찜 목록 조회 등 인증이 필요한 API는 Swagger UI 우측 상단 **Authorize**에서 `X-Member-UUID`와 `X-Internal-Token`을 설정한 뒤 호출한다.
+- 상품 등록/수정/삭제, TEMP 미디어 저장·삭제, 찜 등록·취소, 찜 목록 조회 등 인증이 필요한 API는 Swagger UI 우측 상단 **Authorize**에서 `X-Member-UUID`와 `X-Internal-Token`을 설정한 뒤 호출한다.
 - `X-Member-UUID`는 `X-Internal-Token`의 `sub`와 같아야 한다. 자세한 규칙은 위 [인증](#인증) 섹션을 참고한다.
 
 ## 협업 및 Git 브랜치 전략
