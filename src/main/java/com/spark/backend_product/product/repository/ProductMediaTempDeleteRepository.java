@@ -3,6 +3,7 @@ package com.spark.backend_product.product.repository;
 import com.spark.backend_product.product.entity.ProductMediaTemp;
 import com.spark.backend_product.product.entity.custom.MediaTempStatus;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
 import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
@@ -30,6 +31,7 @@ public class ProductMediaTempDeleteRepository {
                 .setParameter("memberUuid", memberUuid)
                 .setParameter("mediaUuid", mediaUuid)
                 .setParameter("status", MediaTempStatus.TEMP)
+                .setLockMode(LockModeType.PESSIMISTIC_WRITE)
                 .getResultList();
         return temps.stream().findFirst();
     }
@@ -42,10 +44,12 @@ public class ProductMediaTempDeleteRepository {
                                 where pmt.memberUuid = :memberUuid
                                     and pmt.status = :status
                                     and pmt.deletedAt is null
+                                order by pmt.productMediaTempId asc
                                 """,
                         ProductMediaTemp.class)
                 .setParameter("memberUuid", memberUuid)
                 .setParameter("status", MediaTempStatus.TEMP)
+                .setLockMode(LockModeType.PESSIMISTIC_WRITE)
                 .getResultList();
     }
 }
