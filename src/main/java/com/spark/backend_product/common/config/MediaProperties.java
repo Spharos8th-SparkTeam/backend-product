@@ -14,7 +14,7 @@ public class MediaProperties {
 
     public String buildMediaUrl(String fileName) {
         if (fileName == null || fileName.isBlank()) {
-            return mediaBaseUrl;
+            return null;
         }
         if (fileName.startsWith("http://") || fileName.startsWith("https://")) {
             return fileName;
