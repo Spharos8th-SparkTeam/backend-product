@@ -10,6 +10,7 @@ import com.spark.backend_product.product.entity.ProductCount;
 import com.spark.backend_product.product.entity.ProductList;
 import com.spark.backend_product.product.entity.ProductMedia;
 import com.spark.backend_product.product.entity.ProductMediaTemp;
+import com.spark.backend_product.product.entity.custom.MediaFileType;
 import com.spark.backend_product.product.entity.custom.Status;
 import com.spark.backend_product.product.repository.ProductCategoryRepository;
 import com.spark.backend_product.product.repository.ProductMediaTempRepository;
@@ -106,10 +107,15 @@ public class ProductUpdateService {
         }
         softDeleteConfirmedTemps(existingMediaUuids, deletedAt);
 
+        boolean thumbnailAssigned = false;
         for (int index = 0; index < orderedTemps.size(); index++) {
             ProductMediaTemp temp = orderedTemps.get(index);
             int sortOrder = index + 1;
-            boolean thumbnailed = index == 0;
+            boolean thumbnailed =
+                    !thumbnailAssigned && MediaFileType.IMAGE.name().equals(temp.getFileType());
+            if (thumbnailed) {
+                thumbnailAssigned = true;
+            }
 
             productUpdateRepository.saveProductMedia(ProductMedia.builder()
                     .productUuid(productUuid)

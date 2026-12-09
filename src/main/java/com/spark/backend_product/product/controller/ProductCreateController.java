@@ -32,7 +32,7 @@ public class ProductCreateController {
             description = "판매 등록 페이지의 상품 정보 등록 API이다. 상품명, 설명, 가격, 2차 카테고리(국가), 판매 상태, "
                     + "TEMP 미디어 UUID 목록(mediaUuids)을 받아 product/product_list/product_count/product_media를 "
                     + "단일 트랜잭션으로 생성한다. delivery_fee_included는 요청으로 받지 않으며 기본값 false(0)로 저장한다. "
-                    + "mediaUuids는 /media/temp로 저장한 TEMP이며 1~10개, 사진(IMAGE) 최소 1개, 첫 항목이 대표 이미지다. "
+                    + "mediaUuids는 /media/temp로 저장한 TEMP이며 1~10개, 사진(IMAGE) 최소 1개, 첫 사진(IMAGE)이 대표 이미지다. "
                     + "확정 시 product_media에 저장하고 TEMP status를 CONFIRMED로 변경한다. "
                     + "판매자는 X-Member-UUID 헤더로 전달하며, 게이트웨이가 서명한 X-Internal-Token과 일치해야 한다. "
                     + "Swagger UI에서는 우측 상단 Authorize에 두 헤더를 설정한 뒤 호출한다.")
