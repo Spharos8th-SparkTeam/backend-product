@@ -31,7 +31,7 @@ public class ProductDeleteController {
                     + "product/product_list/product_count/product_media/product_wish를 단일 트랜잭션으로 변경한다. "
                     + "product와 product_list, product_media는 soft delete로 DB에 유지하고, "
                     + "product_count와 product_wish는 hard delete한다. "
-                    + "확정 미디어(product_media_temp CONFIRMED)도 file_name(S3 key) 기준으로 soft delete한다. "
+                    + "확정 미디어(product_media_temp CONFIRMED)도 product_media.media_uuid 기준으로 soft delete한다. "
                     + "S3 객체와 DB 물리 삭제는 즉시 하지 않으며 3개월 후 스케줄러에서 처리한다. "
                     + "해당 상품의 판매자만 삭제 가능하며, X-Member-UUID는 X-Internal-Token과 일치해야 한다. "
                     + "Swagger UI에서는 우측 상단 Authorize에 두 헤더를 설정한 뒤 호출한다.")

@@ -54,17 +54,17 @@ public class ProductDeleteService {
 
     private void softDeleteProductMedias(List<ProductMedia> productMedias, LocalDateTime deletedAt) {
         // S3 object는 즉시 삭제하지 않고, soft delete 후 3개월 뒤 스케줄러가 S3·DB를 물리 삭제한다
-        List<String> fileNames = new ArrayList<>(productMedias.size());
+        List<String> mediaUuids = new ArrayList<>(productMedias.size());
         for (ProductMedia productMedia : productMedias) {
             productMedia.markDeleted(deletedAt);
-            fileNames.add(productMedia.getFileName());
+            mediaUuids.add(productMedia.getMediaUuid());
         }
-        softDeleteConfirmedTemps(fileNames, deletedAt);
+        softDeleteConfirmedTemps(mediaUuids, deletedAt);
     }
 
-    private void softDeleteConfirmedTemps(List<String> fileNames, LocalDateTime deletedAt) {
+    private void softDeleteConfirmedTemps(List<String> mediaUuids, LocalDateTime deletedAt) {
         List<ProductMediaTemp> confirmedTemps =
-                productMediaTempRepository.findConfirmedByFileNames(fileNames);
+                productMediaTempRepository.findConfirmedByMediaUuids(mediaUuids);
         for (ProductMediaTemp confirmedTemp : confirmedTemps) {
             confirmedTemp.markDeleted(deletedAt);
         }

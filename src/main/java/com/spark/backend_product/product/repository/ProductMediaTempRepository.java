@@ -33,8 +33,8 @@ public class ProductMediaTempRepository {
                 .getResultList();
     }
 
-    public List<ProductMediaTemp> findConfirmedByFileNames(Collection<String> fileNames) {
-        if (fileNames == null || fileNames.isEmpty()) {
+    public List<ProductMediaTemp> findConfirmedByMediaUuids(Collection<String> mediaUuids) {
+        if (mediaUuids == null || mediaUuids.isEmpty()) {
             return List.of();
         }
 
@@ -42,12 +42,12 @@ public class ProductMediaTempRepository {
                         """
                                 select pmt
                                 from ProductMediaTemp pmt
-                                where pmt.fileName in :fileNames
+                                where pmt.mediaUuid in :mediaUuids
                                     and pmt.status = :status
                                     and pmt.deletedAt is null
                                 """,
                         ProductMediaTemp.class)
-                .setParameter("fileNames", fileNames)
+                .setParameter("mediaUuids", mediaUuids)
                 .setParameter("status", MediaTempStatus.CONFIRMED)
                 .getResultList();
     }

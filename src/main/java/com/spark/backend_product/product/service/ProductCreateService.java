@@ -86,6 +86,7 @@ public class ProductCreateService {
 
             productCreateRepository.saveProductMedia(ProductMedia.builder()
                     .productUuid(productUuid)
+                    .mediaUuid(temp.getMediaUuid())
                     .thumbnailed(thumbnailed)
                     .sortOrder(sortOrder)
                     .fileType(temp.getFileType())

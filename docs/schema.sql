@@ -27,6 +27,7 @@ CREATE TABLE `product_count` (
 CREATE TABLE `product_media` (
 	`id`	BIGINT	NOT NULL,
 	`product_uuid`	CHAR(36)	NOT NULL	COMMENT 'one or many',
+	`media_uuid`	CHAR(36)	NOT NULL	COMMENT '원본 product_media_temp.media_uuid',
 	`thumbnailed`	TINYINT	NOT NULL	COMMENT '+) 대표 썸네일 여부',
 	`sort_order`	INT	NOT NULL	COMMENT '+) 게시 순서',
 	`file_type`	VARCHAR(20)	NOT NULL	COMMENT 'ex) IMAGE, VIDEO',
