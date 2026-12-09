@@ -1,6 +1,6 @@
 package com.spark.backend_product.product.repository;
 
-import com.spark.backend_product.product.dto.response.ProductDetailMediaResponseDto;
+import com.spark.backend_product.product.dto.response.ProductDetailMediaQueryDto;
 import com.spark.backend_product.product.dto.response.ProductDetailQueryDto;
 import com.spark.backend_product.product.entity.Product;
 import java.util.List;
@@ -32,14 +32,14 @@ public interface ProductDetailRepository extends JpaRepository<Product, Long> {
             @Param("productUuid") String productUuid);
 
     @Query("""
-            select new com.spark.backend_product.product.dto.response.ProductDetailMediaResponseDto(
-                m.fileName, m.sortOrder)
+            select new com.spark.backend_product.product.dto.response.ProductDetailMediaQueryDto(
+                m.fileType, m.fileName, m.fileSize, m.sortOrder)
             from ProductMedia m
             where m.productUuid = :productUuid
                 and m.deletedAt is null
             order by m.sortOrder asc, m.productMediaId asc
             """)
-    List<ProductDetailMediaResponseDto> findMediasByProductUuid(
+    List<ProductDetailMediaQueryDto> findMediasByProductUuid(
             @Param("productUuid") String productUuid);
 
     @Modifying(clearAutomatically = true)

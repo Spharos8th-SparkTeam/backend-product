@@ -3,6 +3,7 @@ package com.spark.backend_product.product.dto.request;
 import com.spark.backend_product.product.entity.custom.Status;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.math.BigDecimal;
+import java.util.List;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -33,5 +34,9 @@ public class ProductManageUpdateRequestDto {
     @Schema(description = "판매 상태. 생략 시 기존 상태를 유지한다", example = "ON_SALE",
             allowableValues = {"ON_SALE", "RESERVED", "SOLD"})
     private Status status;
+
+    @Schema(description = "TEMP 미디어 UUID 목록. 순서가 sortOrder가 되며 첫 항목이 대표 이미지다",
+            example = "[\"11111111-1111-4111-a111-111111111111\"]")
+    private List<String> mediaUuids;
 
 }

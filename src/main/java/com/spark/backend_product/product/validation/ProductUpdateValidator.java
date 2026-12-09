@@ -6,10 +6,19 @@ import com.spark.backend_product.product.dto.request.ProductManageUpdateRequestD
 import com.spark.backend_product.product.entity.Product;
 import com.spark.backend_product.product.entity.ProductCategory;
 import com.spark.backend_product.product.entity.ProductList;
+import com.spark.backend_product.product.entity.ProductMediaTemp;
+import com.spark.backend_product.product.entity.custom.MediaFileType;
 import com.spark.backend_product.product.entity.custom.Status;
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -81,7 +90,8 @@ public class ProductUpdateValidator {
             String title,
             String description,
             BigDecimal price,
-            String categoryUuid) {
+            String categoryUuid,
+            List<String> mediaUuids) {
         if (productList.getStatus() != Status.SOLD) {
             return;
         }
@@ -94,10 +104,57 @@ public class ProductUpdateValidator {
         boolean descriptionChanged = !Objects.equals(product.getDescription(), description);
         boolean priceChanged = product.getPrice().compareTo(price) != 0;
         boolean categoryChanged = !Objects.equals(productList.getCategoryUuid(), categoryUuid);
+        boolean mediaProvided = mediaUuids != null && !mediaUuids.isEmpty();
 
-        if (titleChanged || descriptionChanged || priceChanged || categoryChanged) {
+        if (titleChanged || descriptionChanged || priceChanged || categoryChanged || mediaProvided) {
             throw new BusinessException(ErrorCode.PRODUCT_SOLD_NOT_UPDATABLE);
         }
+    }
+
+    public List<String> validateMediaUuids(List<String> mediaUuids) {
+        if (mediaUuids == null || mediaUuids.isEmpty()
+                || mediaUuids.size() > ProductMediaTempCreateValidator.MAX_TEMP_MEDIA_COUNT) {
+            throw new BusinessException(ErrorCode.INVALID_MEDIA_UUID_LIST);
+        }
+
+        Set<String> uniqueMediaUuids = new HashSet<>();
+        List<String> normalized = new ArrayList<>(mediaUuids.size());
+        for (String mediaUuid : mediaUuids) {
+            if (mediaUuid == null || mediaUuid.isBlank() || mediaUuid.trim().length() != UUID_LENGTH) {
+                throw new BusinessException(ErrorCode.INVALID_MEDIA_UUID);
+            }
+            String trimmed = mediaUuid.trim();
+            if (!uniqueMediaUuids.add(trimmed)) {
+                throw new BusinessException(ErrorCode.DUPLICATE_MEDIA_UUID);
+            }
+            normalized.add(trimmed);
+        }
+        return normalized;
+    }
+
+    public List<ProductMediaTemp> validateAndOrderTempMedias(
+            List<String> mediaUuids,
+            List<ProductMediaTemp> foundTemps) {
+        Map<String, ProductMediaTemp> tempByUuid = foundTemps.stream()
+                .collect(Collectors.toMap(ProductMediaTemp::getMediaUuid, Function.identity()));
+
+        List<ProductMediaTemp> ordered = new ArrayList<>(mediaUuids.size());
+        boolean hasImage = false;
+        for (String mediaUuid : mediaUuids) {
+            ProductMediaTemp temp = tempByUuid.get(mediaUuid);
+            if (temp == null) {
+                throw new BusinessException(ErrorCode.MEDIA_TEMP_NOT_FOUND);
+            }
+            if (MediaFileType.IMAGE.name().equals(temp.getFileType())) {
+                hasImage = true;
+            }
+            ordered.add(temp);
+        }
+
+        if (!hasImage) {
+            throw new BusinessException(ErrorCode.MEDIA_IMAGE_REQUIRED);
+        }
+        return ordered;
     }
 
 }

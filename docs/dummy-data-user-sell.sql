@@ -121,9 +121,10 @@ ORDER BY s.product_no;
 -- 4. product_media (대표 이미지 1개 + 추가 이미지 1개)
 -- ------------------------------------------------------------
 INSERT INTO product_media
-    (product_uuid, thumbnailed, sort_order, file_type, file_name, file_size, deleted_at, created_at, updated_at)
+    (product_uuid, media_uuid, thumbnailed, sort_order, file_type, file_name, file_size, deleted_at, created_at, updated_at)
 SELECT
     CONCAT('dddddddd-0000-4000-a000-', LPAD(s.product_no, 12, '0')),
+    CONCAT('eeeeeeee-1001-4000-a000-', LPAD(s.product_no, 12, '0')),
     1,
     1,
     'IMAGE',
@@ -135,9 +136,10 @@ SELECT
 FROM tmp_user_sell_seed s;
 
 INSERT INTO product_media
-    (product_uuid, thumbnailed, sort_order, file_type, file_name, file_size, deleted_at, created_at, updated_at)
+    (product_uuid, media_uuid, thumbnailed, sort_order, file_type, file_name, file_size, deleted_at, created_at, updated_at)
 SELECT
     CONCAT('dddddddd-0000-4000-a000-', LPAD(s.product_no, 12, '0')),
+    CONCAT('eeeeeeee-1002-4000-a000-', LPAD(s.product_no, 12, '0')),
     0,
     2,
     'IMAGE',

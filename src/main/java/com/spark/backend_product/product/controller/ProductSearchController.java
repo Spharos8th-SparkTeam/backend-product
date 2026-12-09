@@ -8,14 +8,14 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.math.BigDecimal;
 import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Controller;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.RestController;
 
 @Tag(name = "Product Search", description = "상품 검색 API")
-@Controller
+@RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/products")
 public class ProductSearchController {
@@ -23,10 +23,9 @@ public class ProductSearchController {
     private final ProductSearchService productSearchService;
 
     @Operation(summary = "검색 상품 목록 조회",
-            description = "상품명 기준으로 검색한 상품을 페이지당 25개씩 조회한다. 검색어는 필수이며 공백을 제외하고 1자 이상 50자 이하여야 한다. 검색어를 공백 기준으로 나눠 모든 키워드가 상품명에 포함된 상품만 조회한다. 정렬은 최신순(기본값), 인기순(찜 수, 같으면 조회수), 낮은 가격순, 높은 가격순 중 선택한다. 1차 카테고리 UUID를 선택하면 해당 카테고리의 상품만 조회하며, 1차 카테고리가 아니거나 존재하지 않는 UUID는 404를 반환한다. 국가, 판매 상태, 가격대 필터는 전체 상품 목록 조회와 동일하다. 범위를 벗어난 페이지는 빈 목록을 반환한다.")
+            description = "상품명 기준으로 검색한 상품을 페이지당 25개씩 조회한다. 검색어는 필수이며 공백을 제외하고 1자 이상 50자 이하여야 한다. 검색어를 공백 기준으로 나눠 모든 키워드가 상품명에 포함된 상품만 조회한다. 정렬은 최신순(기본값), 인기순(찜 수, 같으면 조회수), 낮은 가격순, 높은 가격순 중 선택한다. 1차 카테고리 UUID를 선택하면 해당 카테고리의 상품만 조회하며, 1차 카테고리가 아니거나 존재하지 않는 UUID는 404를 반환한다. 국가, 판매 상태, 가격대 필터는 전체 상품 목록 조회와 동일하다. 범위를 벗어난 페이지는 빈 목록을 반환한다. 썸네일은 mediaUrl(MEDIA_BASE_URL+fileName), fileName(S3 key), fileSize, fileType을 포함한다.")
     @GetMapping
-    @ResponseBody
-    public ProductCardPageResponseDto searchProducts(
+    public ResponseEntity<ProductCardPageResponseDto> searchProducts(
             @Parameter(description = "검색어 (공백 기준으로 분리하며 모든 키워드가 포함된 상품만 조회, 1~50자)", example = "미개봉")
             @RequestParam(required = false) String keyword,
             @Parameter(description = "페이지 번호 (1부터 시작)", example = "1")
@@ -47,8 +46,8 @@ public class ProductSearchController {
             @RequestParam(required = false) BigDecimal minPrice,
             @Parameter(description = "최고가 (달러, 0 이상, 최저가 이상). 이 가격 이하인 상품만 조회한다. 생략하면 상한 없음", example = "100")
             @RequestParam(required = false) BigDecimal maxPrice) {
-        return productSearchService.searchProducts(
-                keyword, page, sort, categoryUuid, country, status, minPrice, maxPrice);
+        return ResponseEntity.ok(productSearchService.searchProducts(
+                keyword, page, sort, categoryUuid, country, status, minPrice, maxPrice));
     }
 
 }

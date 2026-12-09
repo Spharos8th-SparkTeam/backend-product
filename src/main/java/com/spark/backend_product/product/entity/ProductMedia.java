@@ -27,6 +27,10 @@ public class ProductMedia extends BaseEntity {
     @Column(name = "product_uuid", nullable = false, length = 36)
     private String productUuid;
 
+    // 확정 원본 product_media_temp.media_uuid. 상품 삭제 시 CONFIRMED TEMP 한정에 사용한다
+    @Column(name = "media_uuid", nullable = false, length = 36)
+    private String mediaUuid;
+
     @Column(name = "thumbnailed", nullable = false)
     private boolean thumbnailed;
 

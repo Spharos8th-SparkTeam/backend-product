@@ -21,6 +21,7 @@ public class ProductWishListService {
 
     private final ProductWishListRepository productWishListRepository;
     private final ProductWishListValidator productWishListValidator;
+    private final ProductCardMediaMapper productCardMediaMapper;
 
     public ProductWishListResponseDto getWishProductList(String memberUuid, String cursor) {
         String validCursor = productWishListValidator.validateCursor(cursor);
@@ -33,7 +34,10 @@ public class ProductWishListService {
                 ? productCards.subList(0, PRODUCT_WISH_LIST_PAGE_SIZE)
                 : productCards;
 
-        return ProductWishListResponseDto.of(List.copyOf(content), PRODUCT_WISH_LIST_PAGE_SIZE, hasNext);
+        return ProductWishListResponseDto.of(
+                productCardMediaMapper.toMediaUrlCards(content),
+                PRODUCT_WISH_LIST_PAGE_SIZE,
+                hasNext);
     }
 
     private List<ProductCardResponseDto> findProductCards(

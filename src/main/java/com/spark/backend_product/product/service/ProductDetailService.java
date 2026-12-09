@@ -1,5 +1,7 @@
 package com.spark.backend_product.product.service;
 
+import com.spark.backend_product.common.config.MediaProperties;
+import com.spark.backend_product.product.dto.response.ProductDetailMediaQueryDto;
 import com.spark.backend_product.product.dto.response.ProductDetailMediaResponseDto;
 import com.spark.backend_product.product.dto.response.ProductDetailQueryDto;
 import com.spark.backend_product.product.dto.response.ProductDetailResponseDto;
@@ -18,6 +20,7 @@ public class ProductDetailService {
 
     private final ProductDetailRepository productDetailRepository;
     private final ProductDetailValidator productDetailValidator;
+    private final MediaProperties mediaProperties;
 
     @Transactional
     public ProductDetailResponseDto getProductDetail(String productUuid) {
@@ -29,7 +32,10 @@ public class ProductDetailService {
         productDetailRepository.increaseViewCountByProductUuid(validProductUuid);
 
         List<ProductDetailMediaResponseDto> medias = productDetailRepository
-                .findMediasByProductUuid(validProductUuid);
+                .findMediasByProductUuid(validProductUuid)
+                .stream()
+                .map(this::toMediaResponse)
+                .toList();
 
         return ProductDetailResponseDto.of(
                 queryDto,
@@ -37,6 +43,15 @@ public class ProductDetailService {
                 resolveTopCategoryName(queryDto),
                 resolveSubCategoryName(queryDto),
                 queryDto.getViewCount() + 1);
+    }
+
+    private ProductDetailMediaResponseDto toMediaResponse(ProductDetailMediaQueryDto media) {
+        return ProductDetailMediaResponseDto.of(
+                mediaProperties.buildMediaUrl(media.getFileName()),
+                media.getFileType(),
+                media.getFileName(),
+                media.getFileSize(),
+                media.getSortOrder());
     }
 
     private String resolveTopCategoryName(ProductDetailQueryDto queryDto) {

@@ -31,7 +31,8 @@ public class ProductDeleteController {
                     + "product/product_list/product_count/product_media/product_wish를 단일 트랜잭션으로 변경한다. "
                     + "product와 product_list, product_media는 soft delete로 DB에 유지하고, "
                     + "product_count와 product_wish는 hard delete한다. "
-                    + "이미지는 S3 연동 없이 product_media의 deleted_at만 설정한다. "
+                    + "확정 미디어(product_media_temp CONFIRMED)도 product_media.media_uuid 기준으로 soft delete한다. "
+                    + "S3 객체와 DB 물리 삭제는 즉시 하지 않으며 3개월 후 스케줄러에서 처리한다. "
                     + "해당 상품의 판매자만 삭제 가능하며, X-Member-UUID는 X-Internal-Token과 일치해야 한다. "
                     + "Swagger UI에서는 우측 상단 Authorize에 두 헤더를 설정한 뒤 호출한다.")
     @SecurityRequirement(name = SwaggerConfig.MEMBER_UUID_SCHEME)
@@ -41,6 +42,8 @@ public class ProductDeleteController {
             @Parameter(hidden = true)
             @RequestHeader(LoginMember.MEMBER_UUID_HEADER) UUID memberId,
             @PathVariable String productUuid) {
+        // FE: 삭제 전 최종 확인 모달을 띄우고, 확인 시에만 DELETE를 호출한다
+        // FE: 삭제 성공 후 판매 상품 목록 조회 화면으로 이동한다
         UUID sellerId = loginMember.requireMatching(memberId);
         ProductManageDeleteResponseDto response =
                 productDeleteService.deleteProduct(sellerId.toString(), productUuid);
