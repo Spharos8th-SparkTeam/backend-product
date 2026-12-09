@@ -17,6 +17,7 @@ import com.spark.backend_product.product.repository.ProductUpdateRepository;
 import com.spark.backend_product.product.validation.ProductUpdateValidator;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -98,9 +99,12 @@ public class ProductUpdateService {
             List<ProductMedia> existingMedias,
             List<ProductMediaTemp> orderedTemps) {
         LocalDateTime deletedAt = LocalDateTime.now();
+        List<String> existingMediaUuids = new ArrayList<>(existingMedias.size());
         for (ProductMedia productMedia : existingMedias) {
             productMedia.markDeleted(deletedAt);
+            existingMediaUuids.add(productMedia.getMediaUuid());
         }
+        softDeleteConfirmedTemps(existingMediaUuids, deletedAt);
 
         for (int index = 0; index < orderedTemps.size(); index++) {
             ProductMediaTemp temp = orderedTemps.get(index);
@@ -118,6 +122,14 @@ public class ProductUpdateService {
                     .build());
 
             temp.confirm();
+        }
+    }
+
+    private void softDeleteConfirmedTemps(List<String> mediaUuids, LocalDateTime deletedAt) {
+        List<ProductMediaTemp> confirmedTemps =
+                productMediaTempRepository.findConfirmedByMediaUuids(mediaUuids);
+        for (ProductMediaTemp confirmedTemp : confirmedTemps) {
+            confirmedTemp.markDeleted(deletedAt);
         }
     }
 
