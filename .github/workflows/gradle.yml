@@ -50,6 +50,7 @@ jobs:
           SPRING_DATASOURCE_PASSWORD: ${{ secrets.SPRING_DATASOURCE_PASSWORD }}
           KAFKA_BOOTSTRAP_SERVERS: ${{ secrets.KAFKA_BOOTSTRAP_SERVERS }}
           MEDIA_BASE_URL: ${{ secrets.MEDIA_BASE_URL }}
+          GATEWAY_INTERNAL_TOKEN_SECRET: ${{ secrets.GATEWAY_INTERNAL_TOKEN_SECRET_DEV }}
         run: |
           $ErrorActionPreference = "Continue"
           $PSNativeCommandUseErrorActionPreference = $false
@@ -66,6 +67,10 @@ jobs:
           }
           if ([string]::IsNullOrWhiteSpace($env:MEDIA_BASE_URL)) {
             Write-Error "MEDIA_BASE_URL missing"
+            exit 1
+          }
+          if ([string]::IsNullOrWhiteSpace($env:GATEWAY_INTERNAL_TOKEN_SECRET)) {
+            Write-Error "GATEWAY_INTERNAL_TOKEN_SECRET missing"
             exit 1
           }
           $container = @(
@@ -86,6 +91,7 @@ jobs:
             -e "SPRING_DATASOURCE_PASSWORD=$env:SPRING_DATASOURCE_PASSWORD" `
             -e "KAFKA_BOOTSTRAP_SERVERS=$env:KAFKA_BOOTSTRAP_SERVERS" `
             -e "MEDIA_BASE_URL=$env:MEDIA_BASE_URL" `
+            -e "GATEWAY_INTERNAL_TOKEN_SECRET=$env:GATEWAY_INTERNAL_TOKEN_SECRET" `
             -e EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka:8761/eureka/ `
             -e EUREKA_INSTANCE_PREFER_IP_ADDRESS=true `
             $image
@@ -119,12 +125,13 @@ jobs:
           SPRING_DATASOURCE_USERNAME: ${{ secrets.DB_USERNAME_PROD }}
           SPRING_DATASOURCE_PASSWORD: ${{ secrets.DB_PASSWORD_PROD }}
           MEDIA_BASE_URL: ${{ secrets.MEDIA_BASE_URL }}
+          GATEWAY_INTERNAL_TOKEN_SECRET: ${{ secrets.GATEWAY_INTERNAL_TOKEN_SECRET_PROD }}
         with:
           host: ${{ secrets.HOST_EC2 }}
           username: ubuntu
           key: ${{ secrets.EC2_KEY }}
           port: 22
-          envs: DOCKER_USERNAME,DOCKER_PASSWORD,IMAGE_TAG,SPRING_DATASOURCE_URL,SPRING_DATASOURCE_USERNAME,SPRING_DATASOURCE_PASSWORD,MEDIA_BASE_URL
+          envs: DOCKER_USERNAME,DOCKER_PASSWORD,IMAGE_TAG,SPRING_DATASOURCE_URL,SPRING_DATASOURCE_USERNAME,SPRING_DATASOURCE_PASSWORD,MEDIA_BASE_URL,GATEWAY_INTERNAL_TOKEN_SECRET
           script: |
             set -eu
             IMAGE="$DOCKER_USERNAME/product-service:$IMAGE_TAG"
@@ -132,6 +139,7 @@ jobs:
             : "${SPRING_DATASOURCE_USERNAME:?DB username missing}"
             : "${SPRING_DATASOURCE_PASSWORD:?DB password missing}"
             : "${MEDIA_BASE_URL:?MEDIA_BASE_URL missing}"
+            : "${GATEWAY_INTERNAL_TOKEN_SECRET:?GATEWAY_INTERNAL_TOKEN_SECRET missing}"
             echo "$DOCKER_PASSWORD" | docker login \
               -u "$DOCKER_USERNAME" \
               --password-stdin
@@ -147,6 +155,7 @@ jobs:
               -e SPRING_DATASOURCE_USERNAME \
               -e SPRING_DATASOURCE_PASSWORD \
               -e MEDIA_BASE_URL \
+              -e GATEWAY_INTERNAL_TOKEN_SECRET \
               -e SPRING_PROFILES_ACTIVE=prod \
               -e EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka:8761/eureka/ \
               -e EUREKA_INSTANCE_PREFER_IP_ADDRESS=true \
