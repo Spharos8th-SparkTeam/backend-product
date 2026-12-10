@@ -34,9 +34,8 @@ public class ProductMediaTempDeleteController {
                     + "mediaUuid가 없거나 36자가 아니면 400(4028)이다. "
                     + "S3 객체와 DB 물리 삭제는 즉시 하지 않는다. "
                     + "X-Member-UUID는 X-Internal-Token과 일치해야 한다. "
-                    + "Swagger UI에서는 우측 상단 Authorize에 두 헤더를 설정한 뒤 호출한다.")
-    @SecurityRequirement(name = SwaggerConfig.MEMBER_UUID_SCHEME)
-    @SecurityRequirement(name = SwaggerConfig.INTERNAL_TOKEN_SCHEME)
+                    + "게이트웨이 스웨거 Authorize에 로그인 토큰만 넣는다. Bearer 글자는 붙이지 않는다.")
+    @SecurityRequirement(name = SwaggerConfig.BEARER_AUTH_SCHEME)
     @DeleteMapping("/temp/{mediaUuid}")
     public ResponseEntity<ProductMediaTempDeleteResponseDto> deleteTempMedia(
             @Parameter(hidden = true)
@@ -56,9 +55,8 @@ public class ProductMediaTempDeleteController {
                     + "삭제 대상이 없어도 성공으로 처리한다. "
                     + "S3 객체와 DB 물리 삭제는 즉시 하지 않는다. "
                     + "X-Member-UUID는 X-Internal-Token과 일치해야 한다. "
-                    + "Swagger UI에서는 우측 상단 Authorize에 두 헤더를 설정한 뒤 호출한다.")
-    @SecurityRequirement(name = SwaggerConfig.MEMBER_UUID_SCHEME)
-    @SecurityRequirement(name = SwaggerConfig.INTERNAL_TOKEN_SCHEME)
+                    + "게이트웨이 스웨거 Authorize에 로그인 토큰만 넣는다. Bearer 글자는 붙이지 않는다.")
+    @SecurityRequirement(name = SwaggerConfig.BEARER_AUTH_SCHEME)
     @DeleteMapping("/temp")
     public ResponseEntity<ProductMediaTempBulkDeleteResponseDto> deleteAllTempMedias(
             @Parameter(hidden = true)

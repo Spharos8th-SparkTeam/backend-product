@@ -32,9 +32,8 @@ public class ProductWishController {
                     + "wish_count를 1 감소시킨다. product_wish와 product_count는 단일 트랜잭션으로 처리한다. "
                     + "X-Member-UUID는 X-Internal-Token과 일치해야 한다. "
                     + "productUuid가 없거나 36자가 아니면 400(4014), 없거나 삭제된 상품은 404(4401)이다. "
-                    + "Swagger UI에서는 우측 상단 Authorize에 두 헤더를 설정한 뒤 호출한다.")
-    @SecurityRequirement(name = SwaggerConfig.MEMBER_UUID_SCHEME)
-    @SecurityRequirement(name = SwaggerConfig.INTERNAL_TOKEN_SCHEME)
+                    + "게이트웨이 스웨거 Authorize에 로그인 토큰만 넣는다. Bearer 글자는 붙이지 않는다.")
+    @SecurityRequirement(name = SwaggerConfig.BEARER_AUTH_SCHEME)
     @PostMapping("/{productUuid}/wishes")
     public ResponseEntity<ProductWishResponseDto> toggleProductWish(
             @Parameter(hidden = true)

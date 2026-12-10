@@ -34,9 +34,8 @@ public class ProductDeleteController {
                     + "확정 미디어(product_media_temp CONFIRMED)도 product_media.media_uuid 기준으로 soft delete한다. "
                     + "S3 객체와 DB 물리 삭제는 즉시 하지 않으며 3개월 후 스케줄러에서 처리한다. "
                     + "해당 상품의 판매자만 삭제 가능하며, X-Member-UUID는 X-Internal-Token과 일치해야 한다. "
-                    + "Swagger UI에서는 우측 상단 Authorize에 두 헤더를 설정한 뒤 호출한다.")
-    @SecurityRequirement(name = SwaggerConfig.MEMBER_UUID_SCHEME)
-    @SecurityRequirement(name = SwaggerConfig.INTERNAL_TOKEN_SCHEME)
+                    + "게이트웨이 스웨거 Authorize에 로그인 토큰만 넣는다. Bearer 글자는 붙이지 않는다.")
+    @SecurityRequirement(name = SwaggerConfig.BEARER_AUTH_SCHEME)
     @DeleteMapping("/{productUuid}")
     public ResponseEntity<ProductManageDeleteResponseDto> deleteProduct(
             @Parameter(hidden = true)
