@@ -34,9 +34,8 @@ public class ProductMediaTempCreateController {
                     + "mediaUrl을 응답한다. 사진(png/jpg/jpeg)·동영상(mp4/mov)만 허용하며 회원당 TEMP 최대 10개다. "
                     + "업로드 URL 발급과 S3 PUT은 Next/프론트 범위이며 이 API 호출 전에 완료되어야 한다. "
                     + "X-Member-UUID는 X-Internal-Token과 일치해야 한다. "
-                    + "Swagger UI에서는 우측 상단 Authorize에 두 헤더를 설정한 뒤 호출한다.")
-    @SecurityRequirement(name = SwaggerConfig.MEMBER_UUID_SCHEME)
-    @SecurityRequirement(name = SwaggerConfig.INTERNAL_TOKEN_SCHEME)
+                    + "게이트웨이 스웨거 Authorize에 로그인 토큰만 넣는다. Bearer 글자는 붙이지 않는다.")
+    @SecurityRequirement(name = SwaggerConfig.BEARER_AUTH_SCHEME)
     @PostMapping("/temp")
     public ResponseEntity<ProductMediaTempCreateResponseDto> createTempMedia(
             @Parameter(hidden = true)

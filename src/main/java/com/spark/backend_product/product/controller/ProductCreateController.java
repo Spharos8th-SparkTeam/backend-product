@@ -35,9 +35,8 @@ public class ProductCreateController {
                     + "mediaUuids는 /media/temp로 저장한 TEMP이며 1~10개, 사진(IMAGE) 최소 1개, 첫 사진(IMAGE)이 대표 이미지다. "
                     + "확정 시 product_media에 저장하고 TEMP status를 CONFIRMED로 변경한다. "
                     + "판매자는 X-Member-UUID 헤더로 전달하며, 게이트웨이가 서명한 X-Internal-Token과 일치해야 한다. "
-                    + "Swagger UI에서는 우측 상단 Authorize에 두 헤더를 설정한 뒤 호출한다.")
-    @SecurityRequirement(name = SwaggerConfig.MEMBER_UUID_SCHEME)
-    @SecurityRequirement(name = SwaggerConfig.INTERNAL_TOKEN_SCHEME)
+                    + "게이트웨이 스웨거 Authorize에 로그인 토큰만 넣는다. Bearer 글자는 붙이지 않는다.")
+    @SecurityRequirement(name = SwaggerConfig.BEARER_AUTH_SCHEME)
     @PostMapping
     public ResponseEntity<ProductManageCreateResponseDto> createProduct(
             @Parameter(hidden = true)

@@ -37,9 +37,8 @@ public class ProductUpdateController {
                     + "판매완료(SOLD) 상태를 유지하면 다른 필드와 미디어는 수정할 수 없고, "
                     + "판매중(ON_SALE)으로 변경하면 다른 필드와 미디어도 함께 수정할 수 있다. "
                     + "해당 상품의 판매자만 수정 가능하며, X-Member-UUID는 X-Internal-Token과 일치해야 한다. "
-                    + "Swagger UI에서는 우측 상단 Authorize에 두 헤더를 설정한 뒤 호출한다.")
-    @SecurityRequirement(name = SwaggerConfig.MEMBER_UUID_SCHEME)
-    @SecurityRequirement(name = SwaggerConfig.INTERNAL_TOKEN_SCHEME)
+                    + "게이트웨이 스웨거 Authorize에 로그인 토큰만 넣는다. Bearer 글자는 붙이지 않는다.")
+    @SecurityRequirement(name = SwaggerConfig.BEARER_AUTH_SCHEME)
     @PutMapping("/{productUuid}")
     public ResponseEntity<ProductManageUpdateResponseDto> updateProduct(
             @Parameter(hidden = true)
