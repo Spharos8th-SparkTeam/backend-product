@@ -3,6 +3,8 @@ server:
   forward-headers-strategy: framework
 
 spring:
+  config:
+    import: optional:file:./.env[.properties]
   application:
     name: backend-product
   datasource:
@@ -29,3 +31,6 @@ eureka:
   instance:
     prefer-ip-address: true
     instance-id: ${spring.application.name}:${random.value}
+
+media:
+  base-url: ${MEDIA_BASE_URL}

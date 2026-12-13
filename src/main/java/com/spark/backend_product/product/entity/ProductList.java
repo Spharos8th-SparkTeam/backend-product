@@ -15,6 +15,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
+import java.time.LocalDateTime;
 
 @Entity
 @Getter
@@ -36,9 +37,25 @@ public class ProductList extends BaseEntity {
     @Column(name = "product_uuid", nullable = false, length = 36)
     private String productUuid;
 
+    @Column(name = "deleted_at")
+    private LocalDateTime deletedAt;
+
     @Builder.Default
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.VARCHAR)
     @Column(name = "status", nullable = false, length = 20)
     private Status status = Status.ON_SALE;
+
+    public void updateProductList(String categoryUuid, Status status) {
+        this.categoryUuid = categoryUuid;
+        this.status = status;
+    }
+
+    public void updateStatus(Status status) {
+        this.status = status;
+    }
+
+    public void markDeleted(LocalDateTime deletedAt) {
+        this.deletedAt = deletedAt;
+    }
 }

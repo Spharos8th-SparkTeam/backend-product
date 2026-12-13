@@ -1,11 +1,12 @@
 package com.spark.backend_product.product.repository;
 
-import com.spark.backend_product.product.dto.response.ProductDetailMediaResponseDto;
+import com.spark.backend_product.product.dto.response.ProductDetailMediaQueryDto;
 import com.spark.backend_product.product.dto.response.ProductDetailQueryDto;
 import com.spark.backend_product.product.entity.Product;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -31,14 +32,22 @@ public interface ProductDetailRepository extends JpaRepository<Product, Long> {
             @Param("productUuid") String productUuid);
 
     @Query("""
-            select new com.spark.backend_product.product.dto.response.ProductDetailMediaResponseDto(
-                m.fileName, m.sortOrder)
+            select new com.spark.backend_product.product.dto.response.ProductDetailMediaQueryDto(
+                m.fileType, m.fileName, m.fileSize, m.sortOrder)
             from ProductMedia m
             where m.productUuid = :productUuid
                 and m.deletedAt is null
             order by m.sortOrder asc, m.productMediaId asc
             """)
-    List<ProductDetailMediaResponseDto> findMediasByProductUuid(
+    List<ProductDetailMediaQueryDto> findMediasByProductUuid(
             @Param("productUuid") String productUuid);
+
+    @Modifying(clearAutomatically = true)
+    @Query("""
+            update ProductCount pc
+            set pc.viewCount = pc.viewCount + 1
+            where pc.productUuid = :productUuid
+            """)
+    int increaseViewCountByProductUuid(@Param("productUuid") String productUuid);
 
 }

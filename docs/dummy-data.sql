@@ -304,9 +304,10 @@ JOIN product_category country
 -- 5. product_media (대표 이미지 1개 + 추가 이미지 1개 + 일부 동영상)
 -- ------------------------------------------------------------
 INSERT INTO product_media
-    (product_uuid, thumbnailed, sort_order, file_type, file_name, file_size, deleted_at, created_at, updated_at)
+    (product_uuid, media_uuid, thumbnailed, sort_order, file_type, file_name, file_size, deleted_at, created_at, updated_at)
 SELECT
     CONCAT('dddddddd-0000-4000-a000-', LPAD(s.product_no, 12, '0')),
+    CONCAT('eeeeeeee-0001-4000-a000-', LPAD(s.product_no, 12, '0')),
     1,
     1,
     'IMAGE',
@@ -318,9 +319,10 @@ SELECT
 FROM tmp_product_seed s;
 
 INSERT INTO product_media
-    (product_uuid, thumbnailed, sort_order, file_type, file_name, file_size, deleted_at, created_at, updated_at)
+    (product_uuid, media_uuid, thumbnailed, sort_order, file_type, file_name, file_size, deleted_at, created_at, updated_at)
 SELECT
     CONCAT('dddddddd-0000-4000-a000-', LPAD(s.product_no, 12, '0')),
+    CONCAT('eeeeeeee-0002-4000-a000-', LPAD(s.product_no, 12, '0')),
     0,
     2,
     'IMAGE',
@@ -333,9 +335,10 @@ FROM tmp_product_seed s;
 
 -- 동영상은 5의 배수 번호 상품에만 추가
 INSERT INTO product_media
-    (product_uuid, thumbnailed, sort_order, file_type, file_name, file_size, deleted_at, created_at, updated_at)
+    (product_uuid, media_uuid, thumbnailed, sort_order, file_type, file_name, file_size, deleted_at, created_at, updated_at)
 SELECT
     CONCAT('dddddddd-0000-4000-a000-', LPAD(s.product_no, 12, '0')),
+    CONCAT('eeeeeeee-0003-4000-a000-', LPAD(s.product_no, 12, '0')),
     0,
     3,
     'VIDEO',

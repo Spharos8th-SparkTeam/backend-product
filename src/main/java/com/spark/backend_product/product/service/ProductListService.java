@@ -24,6 +24,7 @@ public class ProductListService {
     private final ProductListRepository productListRepository;
     private final ProductListValidator productListValidator;
     private final ProductFilterResolver productFilterResolver;
+    private final ProductCardMediaMapper productCardMediaMapper;
 
     public ProductCardPageResponseDto getAllProducts(
             int page, String sort, String country, String status,
@@ -50,8 +51,10 @@ public class ProductListService {
 
         Pageable pageable = PageRequest.of(page - 1, PRODUCT_LIST_PAGE_SIZE);
 
-        return ProductCardPageResponseDto.from(findProductCards(
-                sortType, categoryUuid, countryName, productStatus, minPrice, maxPrice, pageable));
+        return ProductCardPageResponseDto.from(productCardMediaMapper.toMediaUrlCards(
+                findProductCards(
+                        sortType, categoryUuid, countryName, productStatus,
+                        minPrice, maxPrice, pageable)));
     }
 
     private Page<ProductCardResponseDto> findProductCards(

@@ -22,6 +22,7 @@ public class ProductUserPageService {
 
     private final ProductUserPageRepository productUserPageRepository;
     private final ProductUserPageValidator productUserPageValidator;
+    private final ProductCardMediaMapper productCardMediaMapper;
 
     public ProductUserPageResponseDto getUserSellingProducts(String userUuid, String cursor) {
         return getUserProductsByStatus(userUuid, cursor, Status.ON_SALE);
@@ -45,7 +46,10 @@ public class ProductUserPageService {
                 ? productCards.subList(0, PRODUCT_USER_PAGE_SIZE)
                 : productCards;
 
-        return ProductUserPageResponseDto.of(List.copyOf(content), PRODUCT_USER_PAGE_SIZE, hasNext);
+        return ProductUserPageResponseDto.of(
+                productCardMediaMapper.toMediaUrlCards(content),
+                PRODUCT_USER_PAGE_SIZE,
+                hasNext);
     }
 
     private List<ProductCardResponseDto> findProductCards(

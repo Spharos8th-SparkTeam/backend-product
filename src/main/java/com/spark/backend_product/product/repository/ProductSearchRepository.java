@@ -24,7 +24,8 @@ public class ProductSearchRepository {
 
     private static final String PRODUCT_CARD_QUERY = """
             select new com.spark.backend_product.product.dto.response.ProductCardResponseDto(
-                p.productUuid, m.fileName, p.title, p.price, l.status,
+                p.productUuid, m.fileName, m.fileName, m.fileSize, m.fileType,
+                p.title, p.price, l.status,
                 coalesce(pc.wishCount, 0L),
                 case when c.depth = 1 then c.name else cp.name end)
             from ProductList l

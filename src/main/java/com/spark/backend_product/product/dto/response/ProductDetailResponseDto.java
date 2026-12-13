@@ -49,14 +49,15 @@ public class ProductDetailResponseDto {
             ProductDetailQueryDto queryDto,
             List<ProductDetailMediaResponseDto> medias,
             String topCategoryName,
-            String subCategoryName) {
+            String subCategoryName,
+            Long viewCount) {
         return ProductDetailResponseDto.builder()
                 .productUuid(queryDto.getProductUuid())
                 .medias(List.copyOf(medias))
                 .title(queryDto.getTitle())
                 .price(queryDto.getPrice())
                 .description(queryDto.getDescription())
-                .viewCount(queryDto.getViewCount())
+                .viewCount(viewCount)
                 .wishCount(queryDto.getWishCount())
                 .status(queryDto.getStatus())
                 .topCategoryName(topCategoryName)

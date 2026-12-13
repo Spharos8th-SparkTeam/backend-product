@@ -32,6 +32,7 @@ public class ProductMainService {
     private final ProductCategoryRepository productCategoryRepository;
     private final ProductMainRepository productMainRepository;
     private final ProductMainValidator productMainValidator;
+    private final ProductCardMediaMapper productCardMediaMapper;
 
     public List<ProductCategoryResponseDto> getTopProductCategories() {
         List<ProductCategory> productCategories = productCategoryRepository
@@ -49,7 +50,7 @@ public class ProductMainService {
                 .findLatestProductCards(Status.SOLD,
                         PageRequest.of(0, MAIN_PRODUCT_CANDIDATE_COUNT)));
 
-        return pickRandomProducts(latestProducts);
+        return productCardMediaMapper.toMediaUrlCards(pickRandomProducts(latestProducts));
     }
 
     public List<ProductCardResponseDto> getMainPopularProducts() {
@@ -57,7 +58,7 @@ public class ProductMainService {
                 .findPopularProductCards(Status.SOLD,
                         PageRequest.of(0, MAIN_PRODUCT_CANDIDATE_COUNT)));
 
-        return pickRandomProducts(popularProducts);
+        return productCardMediaMapper.toMediaUrlCards(pickRandomProducts(popularProducts));
     }
 
     private List<ProductCardResponseDto> pickRandomProducts(
